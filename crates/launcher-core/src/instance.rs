@@ -65,6 +65,11 @@ impl Instance {
         }
     }
 
+    /// Short card line, for example `1.21.4 • Fabric`.
+    pub fn card_line(&self) -> String {
+        format!("{} • {}", self.minecraft_version, self.loader.label())
+    }
+
     /// One line for the card footer, for example `23 mods - 2 hours ago`.
     pub fn meta_line(&self) -> String {
         let mods = if self.mod_count == 0 {
@@ -96,8 +101,8 @@ impl Instance {
 pub fn placeholder_instances() -> Vec<Instance> {
     vec![
         Instance {
-            id: "panda-survival".to_string(),
-            name: "Panda Survival".to_string(),
+            id: "fabric-1-21-4".to_string(),
+            name: "Fabric 1.21.4".to_string(),
             minecraft_version: "1.21.4".to_string(),
             loader: Loader::Fabric,
             loader_version: Some("0.16.9".to_string()),
@@ -105,31 +110,22 @@ pub fn placeholder_instances() -> Vec<Instance> {
             mod_count: 23,
         },
         Instance {
-            id: "create-bamboo-works".to_string(),
-            name: "Create: Bamboo Works".to_string(),
-            minecraft_version: "1.20.1".to_string(),
+            id: "forge-1-21-4".to_string(),
+            name: "Forge 1.21.4".to_string(),
+            minecraft_version: "1.21.4".to_string(),
             loader: Loader::Forge,
-            loader_version: Some("47.3.0".to_string()),
+            loader_version: Some("52.0.1".to_string()),
             last_played: Some("yesterday".to_string()),
-            mod_count: 64,
+            mod_count: 41,
         },
         Instance {
-            id: "vanilla-1-21-5".to_string(),
-            name: "Vanilla Snapshot".to_string(),
-            minecraft_version: "1.21.5".to_string(),
+            id: "vanilla-1-21-4".to_string(),
+            name: "Minecraft 1.21.4".to_string(),
+            minecraft_version: "1.21.4".to_string(),
             loader: Loader::Vanilla,
             loader_version: None,
             last_played: Some("3 days ago".to_string()),
             mod_count: 0,
-        },
-        Instance {
-            id: "skyblock-lab".to_string(),
-            name: "SkyBlock Lab".to_string(),
-            minecraft_version: "1.21.1".to_string(),
-            loader: Loader::NeoForge,
-            loader_version: Some("21.1.72".to_string()),
-            last_played: Some("last week".to_string()),
-            mod_count: 12,
         },
     ]
 }
@@ -190,6 +186,12 @@ mod tests {
 
         instance.mod_count = 9;
         assert_eq!(instance.meta_line(), "9 mods - today");
+    }
+
+    #[test]
+    fn card_line_is_short() {
+        let fab = &placeholder_instances()[0];
+        assert_eq!(fab.card_line(), "1.21.4 • Fabric");
     }
 
     #[test]
