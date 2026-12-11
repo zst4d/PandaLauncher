@@ -485,6 +485,7 @@ export component SearchField inherits Rectangle {
 export component TextField inherits Rectangle {
     in-out property <string> text;
     callback edited(string);
+    callback committed(string);
 
     height: 40px;
     border-radius: 8px;
@@ -503,6 +504,12 @@ export component TextField inherits Rectangle {
         color: Tokens.on-surface;
         vertical-alignment: center;
         edited => { root.edited(input.text); }
+        accepted => { root.committed(input.text); }
+        changed has-focus => {
+            if (!input.has-focus) {
+                root.committed(input.text);
+            }
+        }
     }
     text <=> input.text;
 }
@@ -578,6 +585,7 @@ export component InstanceCard inherits Rectangle {
     in property <InstanceItem> item;
     in property <int> art: 0;
     callback clicked();
+    callback trash();
 
     height: 190px;
     border-radius: 12px;
@@ -653,7 +661,7 @@ export component InstanceCard inherits Rectangle {
         IconButton {
             icon: 13;
             button-size: 32px;
-            clicked => { root.clicked(); }
+            clicked => { root.trash(); }
         }
     }
 }

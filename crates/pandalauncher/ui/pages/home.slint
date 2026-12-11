@@ -1,9 +1,12 @@
 import { ScrollView } from "std-widgets.slint";
 import { Tokens } from "../tokens.slint";
 import { Avatar, Button, Icon } from "../components.slint";
+import { InstanceItem } from "../types.slint";
 
 export component HomePage inherits Rectangle {
+    in property <[InstanceItem]> instances;
     callback theme-set(bool);
+    callback open-instance(int);
 
     background: transparent;
 
@@ -200,11 +203,65 @@ export component HomePage inherits Rectangle {
                             color: Tokens.on-surface;
                         }
                     }
-                    Text {
+                    if root.instances.length == 0 : Text {
                         text: "Your recently played installations will appear here.";
                         font-size: 13px;
                         color: Tokens.on-surface-variant;
                         wrap: word-wrap;
+                    }
+
+                    for item[i] in root.instances : Rectangle {
+                        visible: i < 3;
+                        height: 56px;
+                        border-radius: 10px;
+                        background: Tokens.surface-container-low;
+                        border-width: 1px;
+                        border-color: Tokens.outline-variant;
+                        clip: true;
+
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            spacing: 10px;
+                            alignment: center;
+
+                            Rectangle {
+                                width: 32px;
+                                height: 32px;
+                                border-radius: 8px;
+                                background: Tokens.surface-container-highest;
+                                Text {
+                                    text: item.monogram;
+                                    font-size: 14px;
+                                    font-weight: 700;
+                                    color: Tokens.on-surface;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            VerticalLayout {
+                                spacing: 2px;
+                                alignment: center;
+                                Text {
+                                    text: item.name;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                    color: Tokens.on-surface;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: item.meta-line;
+                                    font-size: 11px;
+                                    color: Tokens.on-surface-variant;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+
+                        TouchArea {
+                            clicked => { root.open-instance(i); }
+                        }
                     }
                 }
             }
