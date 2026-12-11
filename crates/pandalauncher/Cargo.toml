@@ -1,0 +1,16 @@
+[package]
+name = "pandalauncher"
+description = "PandaLauncher - an open-source Minecraft Java Edition launcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+launcher-core.workspace = true
+slint.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true
