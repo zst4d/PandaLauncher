@@ -1,0 +1,189 @@
+# PandaLauncher
+
+An open-source Minecraft Java Edition launcher. It is written in Rust and uses
+[Slint](https://slint.dev) for the user interface. No webview, no HTML, no CSS.
+
+The look is Material 3 Expressive: rounded shapes, generous spacing, a calm dark
+default, and a soft panda / monochrome feel with one bamboo-green accent colour.
+
+## Current state
+
+**Phase 1: the UI shell only.**
+
+What works today:
+
+- A resizable 1100x700 window (minimum 900x580) with the native title bar.
+- A left navigation rail with four pages and an animated selection indicator.
+- A top bar with a search field that expands on focus and a light/dark switch
+  that changes the live theme.
+- A Home page with a Play card for the selected instance, a row of instance
+  cards, and empty states when there are no instances.
+- Instances, Downloads and Settings pages that say what each later phase adds.
+- A Material 3 colour system: 31 roles for light and dark, generated from one
+  seed colour in `launcher-core`, loaded into the Slint `Tokens` global.
+
+What does **not** work yet, by design: there is no instance storage, no
+download, no Java detection, no Microsoft login and no game launch. The Play
+button only shows a note that launching comes in phase 6. The instance cards
+show fixed placeholder data, not files on disk.
+
+## Repository layout
+
+```
+Cargo.toml                     workspace
+crates/launcher-core/          no UI dependencies: types, palette, tests
+crates/pandalauncher/          the Slint app binary
+crates/pandalauncher/ui/       Slint files: tokens, components, pages
+.github/workflows/ci.yml       fmt, clippy, tests and build
+```
+
+The split is deliberate. Later phases put version manifests, file verification
+and launch arguments in `launcher-core` with unit tests, and keep Slint as a
+thin view on top.
+
+## Build and run
+
+You need Rust stable (the Slint 1.19 minimum is Rust 1.95). The repository pins
+`stable` with `rust-toolchain.toml`, so `cargo` will fetch it for you.
+
+```sh
+cargo run -p pandalauncher
+```
+
+Release build:
+
+```sh
+cargo build --release -p pandalauncher
+./target/release/pandalauncher
+```
+
+To see the empty states, start the app with `PANDALAUNCHER_EMPTY=1` set.
+
+### Linux
+
+Slint's default backend on Linux is winit with the FemtoVG (OpenGL) renderer.
+At build time you need the development headers, and at run time you need an X11
+or Wayland session with working OpenGL drivers.
+
+Ubuntu / Debian:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y \
+  build-essential pkg-config \
+  libxkbcommon-dev libxkbcommon-x11-dev \
+  libfontconfig1-dev libgl1-mesa-dev \
+  libx11-xcb-dev libxcb1-dev libxcb-shape0-dev libxcb-xfixes0-dev
+
+cargo run -p pandalauncher
+```
+
+Fedora:
+
+```sh
+sudo dnf install gcc gcc-c++ pkg-config \
+  libxkbcommon-devel libxkbcommon-x11-devel \
+  fontconfig-devel mesa-libGL-devel \
+  libX11-xcb libxcb-devel
+
+cargo run -p pandalauncher
+```
+
+Arch Linux:
+
+```sh
+sudo pacman -S --needed base-devel pkgconf libxkbcommon \
+  fontconfig mesa libx11 libxcb
+
+cargo run -p pandalauncher
+```
+
+### Windows
+
+1. Install the [Rust toolchain](https://rustup.rs) with the MSVC target. Accept
+   the Visual Studio Build Tools prompt, or install "Desktop development with
+   C++" from the Visual Studio Installer.
+2. Run:
+
+```powershell
+cargo run -p pandalauncher
+```
+
+Windows needs no extra system packages. Slint uses winit and OpenGL
+(`opengl32`), which ships with the operating system.
+
+### Slint runtime notes
+
+- The default features of `slint` are used: winit backend, FemtoVG renderer,
+  accessibility and the standard widgets. No extra features are enabled.
+- On Linux the window needs a display server. A headless CI runner can build
+  the app but cannot open the window.
+- If a machine has no usable OpenGL, try `SLINT_BACKEND=winit-software` to use
+  the software renderer.
+- The UI scale follows the desktop's scale factor. No custom DPI handling is
+  added in phase 1.
+
+## Window chrome
+
+PandaLauncher uses the **native title bar**, not a frameless window. Reasons:
+
+- It is reliable on both Linux (X11 and Wayland) and Windows, including
+  resizing, snapping, shadows and screen readers.
+- A frameless window needs custom drag, resize and hit-testing code, which is
+  easy to get wrong across window managers. That is not a good trade for
+  phase 1.
+- Material 3 styling still applies to everything inside the window.
+
+## Design tokens
+
+All of the styling lives in two places:
+
+- `crates/launcher-core/src/theme.rs` generates the M3 colour roles from the one
+  seed colour (`SEED`, bamboo green). It works in OKLCH with CIE L* tones, and
+  keeps chroma inside the sRGB gamut.
+- `crates/pandalauncher/ui/tokens.slint` holds the `Tokens` global: 31 colour
+  roles, the M3 type scale, the shape scale, spacing, motion durations and
+  elevation steps.
+
+`pandalauncher` copies the generated palette into `Tokens` at startup, and again
+on every theme change. Every component reads `Tokens.*`; no widget hardcodes a
+colour. Light and dark both come from the same seed.
+
+Motion uses M3 durations (100-500 ms). The easing curves are the M3
+`cubic-bezier(0.2, 0.0, 0.0, 1.0)` emphasized / standard curve; Slint has no
+easing token type, so the curves are written at each animation site and listed
+in `tokens.slint`.
+
+## Tests and CI
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build --workspace
+```
+
+GitHub Actions runs those steps on `ubuntu-latest` and `windows-latest` for
+every push to `main` and every pull request. The Linux job installs the Slint
+system packages listed above with `apt-get`; the Windows job needs nothing
+extra.
+
+## Roadmap
+
+1. **Phase 1 - shell (done).** Window, navigation, theme tokens, static Home.
+2. **Instance management.** Create, edit and delete instances; store them on
+   disk; load them at startup.
+3. **Version manifest and file downloads.** Mojang version metadata, client,
+   libraries and assets, with SHA-1/SHA-256 checks and resumable transfers.
+4. **Java runtime handling.** Detect installed runtimes, download a managed
+   runtime, and pick one per instance.
+5. **Microsoft login.** Device-code or web flow, token storage and refresh.
+6. **Launching the game.** Build the command line, set memory and JVM
+   arguments, start the process, and report the exit.
+7. **Mod loaders.** Fabric, Quilt, Forge and NeoForge installation.
+8. **Modpack import.** `.mrpack` files and CurseForge zips.
+9. **Polish.** Installer, first-run flow, updates, accessibility pass.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

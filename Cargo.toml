@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/launcher-core", "crates/pandalauncher"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT"
+repository = "https://github.com/zst4d/PandaLauncher"
+authors = ["PandaLauncher contributors"]
+
+[workspace.dependencies]
+launcher-core = { path = "crates/launcher-core" }
+slint = "1.19"
+slint-build = "1.19"
