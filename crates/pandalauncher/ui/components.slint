@@ -1,0 +1,559 @@
+import { Tokens } from "tokens.slint";
+import { InstanceItem } from "types.slint";
+
+// ---------------------------------------------------------------------------
+// Brand
+// ---------------------------------------------------------------------------
+
+export component PandaMark inherits Rectangle {
+    in property <length> mark-size: 40px;
+    width: mark-size;
+    height: mark-size;
+    background: transparent;
+
+    // Ears
+    Rectangle {
+        x: parent.width * 0.05;
+        y: parent.height * 0.02;
+        width: parent.width * 0.34;
+        height: parent.height * 0.34;
+        border-radius: Tokens.shape-full;
+        background: Tokens.brand-ink;
+    }
+    Rectangle {
+        x: parent.width * 0.61;
+        y: parent.height * 0.02;
+        width: parent.width * 0.34;
+        height: parent.height * 0.34;
+        border-radius: Tokens.shape-full;
+        background: Tokens.brand-ink;
+    }
+    // Face
+    Rectangle {
+        x: parent.width * 0.07;
+        y: parent.height * 0.12;
+        width: parent.width * 0.86;
+        height: parent.height * 0.86;
+        border-radius: Tokens.shape-full;
+        background: Tokens.brand-paper;
+    }
+    // Eye patches
+    Rectangle {
+        x: parent.width * 0.23;
+        y: parent.height * 0.38;
+        width: parent.width * 0.2;
+        height: parent.height * 0.26;
+        border-radius: Tokens.shape-full;
+        background: Tokens.brand-ink;
+    }
+    Rectangle {
+        x: parent.width * 0.57;
+        y: parent.height * 0.38;
+        width: parent.width * 0.2;
+        height: parent.height * 0.26;
+        border-radius: Tokens.shape-full;
+        background: Tokens.brand-ink;
+    }
+    // Pupils
+    Rectangle {
+        x: parent.width * 0.3;
+        y: parent.height * 0.48;
+        width: parent.width * 0.06;
+        height: parent.height * 0.06;
+        border-radius: Tokens.shape-full;
+        background: Tokens.brand-paper;
+    }
+    Rectangle {
+        x: parent.width * 0.63;
+        y: parent.height * 0.48;
+        width: parent.width * 0.06;
+        height: parent.height * 0.06;
+        border-radius: Tokens.shape-full;
+        background: Tokens.brand-paper;
+    }
+    // Nose
+    Rectangle {
+        x: parent.width * 0.46;
+        y: parent.height * 0.68;
+        width: parent.width * 0.08;
+        height: parent.height * 0.06;
+        border-radius: Tokens.shape-full;
+        background: Tokens.brand-ink;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Small pieces
+// ---------------------------------------------------------------------------
+
+export component Pill inherits Rectangle {
+    in property <string> text: "";
+    in property <color> pill-color: Tokens.surface-container-highest;
+    in property <color> label-color: Tokens.on-surface-variant;
+    height: 26px;
+    min-width: 44px;
+    border-radius: Tokens.shape-full;
+    background: pill-color;
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 10px;
+        padding-right: 10px;
+        Text {
+            text: root.text;
+            color: root.label-color;
+            font-size: Tokens.label-small;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+// M3 states: 0 = filled, 1 = tonal, 2 = text
+export component ActionButton inherits Rectangle {
+    in property <string> text: "Button";
+    in property <int> variant: 0;
+    callback clicked();
+
+    height: variant == 2 ? 40px : 48px;
+    min-width: variant == 2 ? 72px : 112px;
+    border-radius: Tokens.shape-full;
+    background: variant == 0 ? Tokens.primary : (variant == 1 ? Tokens.secondary-container : transparent);
+    animate background { duration: Tokens.duration-short3; easing: ease-out; }
+
+    // M3 state layer
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        border-radius: parent.border-radius;
+        background: variant == 0 ? Tokens.on-primary : (variant == 1 ? Tokens.on-secondary-container : Tokens.primary);
+        opacity: touch.pressed ? 0.12 : (touch.has-hover ? 0.08 : 0.0);
+        animate opacity { duration: Tokens.duration-short2; easing: ease-out; }
+    }
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: variant == 2 ? 16px : 24px;
+        padding-right: variant == 2 ? 16px : 24px;
+        Text {
+            text: root.text;
+            font-size: Tokens.label-large;
+            font-weight: 600;
+            color: variant == 0 ? Tokens.on-primary : (variant == 1 ? Tokens.on-secondary-container : Tokens.primary);
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+// Light/dark switch. The colours themselves are switched by Rust; this only
+// asks for the other mode.
+export component ThemeSwitch inherits Rectangle {
+    in property <bool> dark: true;
+    callback toggled();
+
+    width: 132px;
+    height: 40px;
+    border-radius: Tokens.shape-full;
+    background: Tokens.surface-container-high;
+    animate background { duration: Tokens.duration-medium1; easing: ease-out; }
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 14px;
+        padding-right: 6px;
+        spacing: 10px;
+        Text {
+            text: root.dark ? "Dark" : "Light";
+            font-size: Tokens.label-large;
+            font-weight: 600;
+            color: Tokens.on-surface-variant;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Rectangle {
+            width: 42px;
+            height: 24px;
+            border-radius: Tokens.shape-full;
+            background: root.dark ? Tokens.primary : Tokens.surface-variant;
+            animate background { duration: Tokens.duration-medium1; easing: ease-out; }
+
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                y: 3px;
+                x: root.dark ? parent.width - 21px : 3px;
+                border-radius: Tokens.shape-full;
+                background: root.dark ? Tokens.on-primary : Tokens.surface-container-lowest;
+                animate x { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+            }
+        }
+    }
+
+    touch := TouchArea {
+        clicked => { root.toggled(); }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Navigation
+// ---------------------------------------------------------------------------
+
+component NavIcon inherits Rectangle {
+    in property <int> kind: 0;
+    in property <color> icon-color: Tokens.on-surface-variant;
+    width: 24px;
+    height: 24px;
+    background: transparent;
+
+    if kind == 0 : Path {
+        x: 1px;
+        y: 1px;
+        width: 22px;
+        height: 22px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 2px;
+        fill: transparent;
+        commands: "M3 10.5 L12 3.5 L21 10.5 M5.5 9.5 L5.5 20 L18.5 20 L18.5 9.5 M10 20 L10 14 L14 14 L14 20";
+    }
+    if kind == 1 : Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: transparent;
+        Rectangle { x: 2px; y: 2px; width: 8px; height: 8px; border-radius: 2.5px; background: root.icon-color; }
+        Rectangle { x: 14px; y: 2px; width: 8px; height: 8px; border-radius: 2.5px; background: root.icon-color; }
+        Rectangle { x: 2px; y: 14px; width: 8px; height: 8px; border-radius: 2.5px; background: root.icon-color; }
+        Rectangle { x: 14px; y: 14px; width: 8px; height: 8px; border-radius: 2.5px; background: root.icon-color; }
+    }
+    if kind == 2 : Path {
+        x: 1px;
+        y: 1px;
+        width: 22px;
+        height: 22px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: 2px;
+        fill: transparent;
+        commands: "M12 4 L12 15 M7 10.5 L12 15.5 L17 10.5 M4 20 L20 20";
+    }
+    if kind == 3 : Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: transparent;
+        Rectangle { x: 3px; y: 6px; width: 18px; height: 2px; border-radius: 1px; background: root.icon-color; }
+        Rectangle { x: 15px; y: 3px; width: 8px; height: 8px; border-radius: 4px; background: root.icon-color; }
+        Rectangle { x: 3px; y: 12px; width: 18px; height: 2px; border-radius: 1px; background: root.icon-color; }
+        Rectangle { x: 6px; y: 9px; width: 8px; height: 8px; border-radius: 4px; background: root.icon-color; }
+        Rectangle { x: 3px; y: 18px; width: 18px; height: 2px; border-radius: 1px; background: root.icon-color; }
+        Rectangle { x: 12px; y: 15px; width: 8px; height: 8px; border-radius: 4px; background: root.icon-color; }
+    }
+}
+
+component NavButton inherits Rectangle {
+    in property <string> label: "Home";
+    in property <int> kind: 0;
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 64px;
+    border-radius: Tokens.shape-full;
+    background: transparent;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 4px;
+        NavIcon {
+            kind: root.kind;
+            icon-color: root.selected ? Tokens.on-secondary-container : Tokens.on-surface-variant;
+            animate icon-color { duration: Tokens.duration-medium1; easing: ease-out; }
+        }
+        Text {
+            text: root.label;
+            font-size: Tokens.label-small;
+            font-weight: root.selected ? 700 : 500;
+            color: root.selected ? Tokens.on-secondary-container : Tokens.on-surface-variant;
+            horizontal-alignment: center;
+            animate color { duration: Tokens.duration-medium1; easing: ease-out; }
+        }
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component NavRail inherits Rectangle {
+    in-out property <int> current: 0;
+    callback selected(int);
+
+    width: 92px;
+    background: Tokens.surface;
+
+    property <length> item-height: 64px;
+    property <length> item-gap: 8px;
+    property <length> items-top: 96px;
+
+    PandaMark {
+        x: (parent.width - 40px) / 2;
+        y: 22px;
+        mark-size: 40px;
+    }
+    Text {
+        x: 0;
+        y: 66px;
+        width: parent.width;
+        height: 16px;
+        text: "PANDA";
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: Tokens.on-surface-variant;
+        horizontal-alignment: center;
+    }
+
+    // Animated selection indicator (sliding pill).
+    Rectangle {
+        x: 10px;
+        width: 72px;
+        height: 64px;
+        y: root.items-top + root.current * (root.item-height + root.item-gap);
+        border-radius: Tokens.shape-full;
+        background: Tokens.secondary-container;
+        animate y { duration: Tokens.duration-long1; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+        animate background { duration: Tokens.duration-medium1; easing: ease-out; }
+    }
+
+    NavButton {
+        x: 10px;
+        width: 72px;
+        y: root.items-top;
+        label: "Home";
+        kind: 0;
+        selected: root.current == 0;
+        clicked => { root.selected(0); }
+    }
+    NavButton {
+        x: 10px;
+        width: 72px;
+        y: root.items-top + (root.item-height + root.item-gap);
+        label: "Instances";
+        kind: 1;
+        selected: root.current == 1;
+        clicked => { root.selected(1); }
+    }
+    NavButton {
+        x: 10px;
+        width: 72px;
+        y: root.items-top + (root.item-height + root.item-gap) * 2;
+        label: "Downloads";
+        kind: 2;
+        selected: root.current == 2;
+        clicked => { root.selected(2); }
+    }
+    NavButton {
+        x: 10px;
+        width: 72px;
+        y: root.items-top + (root.item-height + root.item-gap) * 3;
+        label: "Settings";
+        kind: 3;
+        selected: root.current == 3;
+        clicked => { root.selected(3); }
+    }
+
+    Text {
+        x: 0;
+        y: parent.height - 32px;
+        width: parent.width;
+        height: 20px;
+        text: "v0.1.0";
+        font-size: 10px;
+        color: Tokens.on-surface-variant;
+        horizontal-alignment: center;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Top bar
+// ---------------------------------------------------------------------------
+
+component SearchField inherits Rectangle {
+    in-out property <string> text;
+    callback edited(string);
+
+    height: 48px;
+    width: input.has-focus ? 380px : 260px;
+    border-radius: Tokens.shape-full;
+    background: input.has-focus ? Tokens.surface-container-highest : Tokens.surface-container;
+    border-width: input.has-focus ? 1px : 0px;
+    border-color: Tokens.primary;
+    animate width { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+    animate background { duration: Tokens.duration-short3; easing: ease-out; }
+    animate border-width { duration: Tokens.duration-short3; easing: ease-out; }
+
+    // Magnifier
+    Path {
+        x: 13px;
+        y: 12px;
+        width: 22px;
+        height: 22px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: Tokens.on-surface-variant;
+        stroke-width: 2px;
+        fill: transparent;
+        commands: "M10 3 A7 7 0 1 0 10 17 A7 7 0 1 0 10 3 M15.5 15.5 L21 21";
+    }
+
+    Text {
+        x: 44px;
+        y: 0;
+        width: parent.width - 60px;
+        height: parent.height;
+        text: "Search instances, versions, mods";
+        visible: input.text == "";
+        color: Tokens.on-surface-variant;
+        font-size: Tokens.body-medium;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    input := TextInput {
+        x: 44px;
+        y: 0;
+        width: parent.width - 60px;
+        height: parent.height;
+        single-line: true;
+        color: Tokens.on-surface;
+        font-size: Tokens.body-medium;
+        vertical-alignment: center;
+        edited => { root.edited(input.text); }
+    }
+    text <=> input.text;
+}
+
+export component TopBar inherits Rectangle {
+    in property <string> title: "Home";
+    in property <bool> dark: true;
+    callback theme-set(bool);
+    callback search-changed(string);
+
+    height: 80px;
+    background: Tokens.surface;
+
+    Text {
+        x: 32px;
+        y: 0;
+        width: search.x - 56px;
+        height: parent.height;
+        text: root.title;
+        font-size: Tokens.headline-small;
+        font-weight: 700;
+        color: Tokens.on-surface;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    search := SearchField {
+        x: theme.x - self.width - 16px;
+        y: (parent.height - self.height) / 2;
+        edited(t) => { root.search-changed(t); }
+    }
+
+    theme := ThemeSwitch {
+        x: parent.width - self.width - 32px;
+        y: (parent.height - self.height) / 2;
+        dark: root.dark;
+        toggled => { root.theme-set(!root.dark); }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Instance card
+// ---------------------------------------------------------------------------
+
+export component InstanceCard inherits Rectangle {
+    in property <InstanceItem> item;
+    in property <bool> selected: false;
+    callback clicked();
+
+    width: 224px;
+    height: 180px;
+    border-radius: Tokens.shape-xl;
+    background: selected ? Tokens.secondary-container : Tokens.surface-container;
+    border-width: 1px;
+    border-color: selected ? Tokens.secondary : Tokens.outline-variant;
+    animate background { duration: Tokens.duration-medium1; easing: ease-out; }
+    animate border-color { duration: Tokens.duration-medium1; easing: ease-out; }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                border-radius: Tokens.shape-md;
+                background: selected ? Tokens.secondary : Tokens.primary-container;
+                animate background { duration: Tokens.duration-medium1; easing: ease-out; }
+                Text {
+                    width: parent.width;
+                    height: parent.height;
+                    text: root.item.monogram;
+                    font-size: Tokens.title-large;
+                    font-weight: 700;
+                    color: selected ? Tokens.on-secondary : Tokens.on-primary-container;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+            VerticalLayout {
+                spacing: 2px;
+                alignment: center;
+                Text {
+                    text: root.item.name;
+                    font-size: Tokens.body-large;
+                    font-weight: 600;
+                    color: Tokens.on-surface;
+                    overflow: elide;
+                }
+                Text {
+                    text: root.item.version-line;
+                    font-size: Tokens.body-small;
+                    color: Tokens.on-surface-variant;
+                    overflow: elide;
+                }
+            }
+        }
+        Rectangle { vertical-stretch: 1; background: transparent; }
+        HorizontalLayout {
+            spacing: 8px;
+            Pill {
+                text: root.item.meta-line;
+                pill-color: selected ? Tokens.secondary : Tokens.surface-container-highest;
+                label-color: selected ? Tokens.on-secondary : Tokens.on-surface-variant;
+            }
+            Rectangle { horizontal-stretch: 1; background: transparent; }
+            Text {
+                text: root.selected ? "Selected" : "Open";
+                font-size: Tokens.label-small;
+                font-weight: 600;
+                color: selected ? Tokens.on-secondary-container : Tokens.primary;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}

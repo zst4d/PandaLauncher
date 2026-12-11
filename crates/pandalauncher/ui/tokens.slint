@@ -1,0 +1,112 @@
+// Material 3 design tokens.
+//
+// Colour roles are filled from Rust at startup (and on every theme change) by
+// launcher-core::theme, which generates both palettes from one seed colour.
+// The values below are only safe dark defaults so the UI never draws with
+// unset colours. No component hardcodes a colour: they all read this global.
+
+export global Tokens {
+    in-out property <bool> dark: true;
+
+    // --- Colour roles -----------------------------------------------------
+    in-out property <color> primary: #9bd6ac;
+    in-out property <color> on-primary: #003920;
+    in-out property <color> primary-container: #005232;
+    in-out property <color> on-primary-container: #b7f1c7;
+
+    in-out property <color> secondary: #b0ccb8;
+    in-out property <color> on-secondary: #1c3524;
+    in-out property <color> secondary-container: #324c3a;
+    in-out property <color> on-secondary-container: #cce9d3;
+
+    in-out property <color> tertiary: #a8d5c4;
+    in-out property <color> on-tertiary: #0e372b;
+    in-out property <color> tertiary-container: #2a5244;
+    in-out property <color> on-tertiary-container: #c4eedd;
+
+    in-out property <color> error: #ffb4ab;
+    in-out property <color> on-error: #690005;
+    in-out property <color> error-container: #93000a;
+    in-out property <color> on-error-container: #ffdad6;
+
+    in-out property <color> surface: #101411;
+    in-out property <color> on-surface: #e0e4df;
+    in-out property <color> surface-variant: #414942;
+    in-out property <color> on-surface-variant: #c1c9c1;
+    in-out property <color> surface-container-lowest: #0b0f0c;
+    in-out property <color> surface-container-low: #181d19;
+    in-out property <color> surface-container: #1c211d;
+    in-out property <color> surface-container-high: #262b27;
+    in-out property <color> surface-container-highest: #313632;
+
+    in-out property <color> outline: #8b938c;
+    in-out property <color> outline-variant: #414942;
+
+    in-out property <color> inverse-surface: #e0e4df;
+    in-out property <color> inverse-on-surface: #2d322e;
+    in-out property <color> inverse-primary: #1f6b45;
+    in-out property <color> scrim: #000000;
+
+    // Fixed brand mark colours. The panda stays monochrome in both schemes.
+    in property <color> brand-ink: #232323;
+    in property <color> brand-paper: #f4f1ea;
+
+    // --- Type scale (M3) --------------------------------------------------
+    in property <length> display-large: 57px;
+    in property <length> display-small: 36px;
+    in property <length> headline-large: 32px;
+    in property <length> headline-medium: 28px;
+    in property <length> headline-small: 24px;
+    in property <length> title-large: 22px;
+    in property <length> title-medium: 16px;
+    in property <length> title-small: 14px;
+    in property <length> body-large: 16px;
+    in property <length> body-medium: 14px;
+    in property <length> body-small: 12px;
+    in property <length> label-large: 14px;
+    in property <length> label-medium: 12px;
+    in property <length> label-small: 11px;
+
+    // --- Shape scale (M3 corner radii) ------------------------------------
+    in property <length> shape-none: 0px;
+    in property <length> shape-xs: 4px;
+    in property <length> shape-sm: 8px;
+    in property <length> shape-md: 12px;
+    in property <length> shape-lg: 16px;
+    in property <length> shape-xl: 28px;
+    in property <length> shape-full: 999px;
+
+    // --- Spacing ----------------------------------------------------------
+    in property <length> space-1: 4px;
+    in property <length> space-2: 8px;
+    in property <length> space-3: 12px;
+    in property <length> space-4: 16px;
+    in property <length> space-5: 24px;
+    in property <length> space-6: 32px;
+    in property <length> space-7: 48px;
+
+    // --- Motion (M3 durations) -------------------------------------------
+    // Easing curves are applied at each animate site because Slint has no
+    // easing value type. The tokens are:
+    //   emphasized:  cubic-bezier(0.2, 0.0, 0.0, 1.0)
+    //   standard:    cubic-bezier(0.2, 0.0, 0.0, 1.0)
+    //   decelerate:  cubic-bezier(0.0, 0.0, 0.0, 1.0)
+    //   accelerate:  cubic-bezier(0.3, 0.0, 1.0, 1.0)
+    in property <duration> duration-short1: 100ms;
+    in property <duration> duration-short2: 150ms;
+    in property <duration> duration-short3: 200ms;
+    in property <duration> duration-medium1: 250ms;
+    in property <duration> duration-medium2: 300ms;
+    in property <duration> duration-medium3: 350ms;
+    in property <duration> duration-long1: 400ms;
+    in property <duration> duration-long2: 500ms;
+
+    // --- Elevation --------------------------------------------------------
+    // M3 elevation is drawn with tonal surface containers. These tokens keep
+    // the steps in one place for components that need a blur.
+    in property <length> elevation-1: 1px;
+    in property <length> elevation-2: 3px;
+    in property <length> elevation-3: 6px;
+    in property <length> elevation-4: 8px;
+    in property <length> elevation-5: 12px;
+}
