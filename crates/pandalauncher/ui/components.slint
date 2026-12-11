@@ -2,147 +2,210 @@ import { Tokens } from "tokens.slint";
 import { InstanceItem } from "types.slint";
 
 // ---------------------------------------------------------------------------
-// Brand
+// Icons: one 24x24 stroke path per kind.
+// 0 home, 1 layers, 2 download, 3 gear, 4 info, 5 person, 6 plus, 7 search,
+// 8 arrow-left, 9 chevron-down, 10 folder, 11 terminal, 12 copy, 13 trash,
+// 14 discord, 15 moon, 16 refresh, 17 cube, 18 minimize, 19 maximize,
+// 20 close, 21 arrow-right, 22 news
 // ---------------------------------------------------------------------------
 
-export component PandaMark inherits Rectangle {
-    in property <length> mark-size: 40px;
+export component Icon inherits Rectangle {
+    in property <int> kind: 0;
+    in property <color> icon-color: Tokens.on-surface;
+    in property <length> icon-size: 24px;
+    in property <length> line-width: 1.8px;
+    width: icon-size;
+    height: icon-size;
+    background: transparent;
+
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.icon-color;
+        stroke-width: root.line-width;
+        fill: transparent;
+        commands: root.kind == 0 ? "M3 10.5 L12 3.5 L21 10.5 M5.5 9.5 L5.5 20 L18.5 20 L18.5 9.5 M10 20 L10 14 L14 14 L14 20"
+            : root.kind == 1 ? "M12 3 L21 8 L12 13 L3 8 Z M3 12 L12 17 L21 12 M3 16 L12 21 L21 16"
+            : root.kind == 2 ? "M12 4 L12 15 M7 10.5 L12 15.5 L17 10.5 M4 20 L20 20"
+            : root.kind == 3 ? "M12 8.5 A3.5 3.5 0 1 0 12 15.5 A3.5 3.5 0 1 0 12 8.5 M12 2 L12 5 M12 19 L12 22 M2 12 L5 12 M19 12 L22 12 M4.9 4.9 L7 7 M17 17 L19.1 19.1 M19.1 4.9 L17 7 M7 17 L4.9 19.1"
+            : root.kind == 4 ? "M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 M12 11 L12 16 M12 8 L12 8.2"
+            : root.kind == 5 ? "M12 4 A4 4 0 1 0 12 12 A4 4 0 1 0 12 4 M4 21 C4 16 8 14 12 14 C16 14 20 16 20 21"
+            : root.kind == 6 ? "M12 5 L12 19 M5 12 L19 12"
+            : root.kind == 7 ? "M10 3 A7 7 0 1 0 10 17 A7 7 0 1 0 10 3 M15.5 15.5 L21 21"
+            : root.kind == 8 ? "M19 12 L5 12 M11 6 L5 12 L11 18"
+            : root.kind == 9 ? "M6 9 L12 15 L18 9"
+            : root.kind == 10 ? "M3 7 L10 7 L12 9 L21 9 L21 19 L3 19 Z"
+            : root.kind == 11 ? "M4 5 L20 5 L20 19 L4 19 Z M7 9 L10 12 L7 15 M12 15 L17 15"
+            : root.kind == 12 ? "M9 9 L20 9 L20 20 L9 20 Z M5 15 L5 4 L16 4"
+            : root.kind == 13 ? "M4 7 L20 7 M9 7 L9 4 L15 4 L15 7 M6 7 L7 21 L17 21 L18 7 M10 11 L10 17 M14 11 L14 17"
+            : root.kind == 14 ? "M8.5 6.5 C10.5 5.5 13.5 5.5 15.5 6.5 C17.5 8.5 18.5 12 18.5 15 C17 16.5 16 16.8 15 17 L14 15.2 C13.4 15.4 12.7 15.5 12 15.5 C11.3 15.5 10.6 15.4 10 15.2 L9 17 C8 16.8 7 16.5 5.5 15 C5.5 12 6.5 8.5 8.5 6.5 Z M9.5 11 L9.5 12.2 M14.5 11 L14.5 12.2"
+            : root.kind == 15 ? "M20 14.5 A8.5 8.5 0 1 1 9.5 4 A6.5 6.5 0 0 0 20 14.5 Z"
+            : root.kind == 16 ? "M20 12 A8 8 0 1 1 17 6 M20 3 L20 7 L16 7"
+            : root.kind == 17 ? "M12 3 L20 7.5 L20 16.5 L12 21 L4 16.5 L4 7.5 Z M4 7.5 L12 12 L20 7.5 M12 12 L12 21"
+            : root.kind == 18 ? "M5 12 L19 12"
+            : root.kind == 19 ? "M5 5 L19 5 L19 19 L5 19 Z"
+            : root.kind == 20 ? "M6 6 L18 18 M18 6 L6 18"
+            : root.kind == 21 ? "M5 12 L19 12 M13 6 L19 12 L13 18"
+            : root.kind == 22 ? "M4 5 L20 5 L20 19 L4 19 Z M7 9 L17 9 M7 12 L17 12 M7 15 L13 15"
+            : "";
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Brand and identity
+// ---------------------------------------------------------------------------
+
+export component BrandMark inherits Rectangle {
+    in property <length> mark-size: 28px;
     width: mark-size;
     height: mark-size;
     background: transparent;
 
-    // Ears
-    Rectangle {
-        x: parent.width * 0.05;
-        y: parent.height * 0.02;
-        width: parent.width * 0.34;
-        height: parent.height * 0.34;
-        border-radius: Tokens.shape-full;
-        background: Tokens.brand-ink;
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: Tokens.on-surface;
+        commands: "M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z";
     }
-    Rectangle {
-        x: parent.width * 0.61;
-        y: parent.height * 0.02;
-        width: parent.width * 0.34;
-        height: parent.height * 0.34;
-        border-radius: Tokens.shape-full;
-        background: Tokens.brand-ink;
-    }
-    // Face
-    Rectangle {
-        x: parent.width * 0.07;
-        y: parent.height * 0.12;
-        width: parent.width * 0.86;
-        height: parent.height * 0.86;
-        border-radius: Tokens.shape-full;
-        background: Tokens.brand-paper;
-    }
-    // Eye patches
-    Rectangle {
-        x: parent.width * 0.23;
-        y: parent.height * 0.38;
-        width: parent.width * 0.2;
-        height: parent.height * 0.26;
-        border-radius: Tokens.shape-full;
-        background: Tokens.brand-ink;
-    }
-    Rectangle {
-        x: parent.width * 0.57;
-        y: parent.height * 0.38;
-        width: parent.width * 0.2;
-        height: parent.height * 0.26;
-        border-radius: Tokens.shape-full;
-        background: Tokens.brand-ink;
-    }
-    // Pupils
-    Rectangle {
-        x: parent.width * 0.3;
-        y: parent.height * 0.48;
-        width: parent.width * 0.06;
-        height: parent.height * 0.06;
-        border-radius: Tokens.shape-full;
-        background: Tokens.brand-paper;
-    }
-    Rectangle {
-        x: parent.width * 0.63;
-        y: parent.height * 0.48;
-        width: parent.width * 0.06;
-        height: parent.height * 0.06;
-        border-radius: Tokens.shape-full;
-        background: Tokens.brand-paper;
-    }
-    // Nose
-    Rectangle {
-        x: parent.width * 0.46;
-        y: parent.height * 0.68;
-        width: parent.width * 0.08;
-        height: parent.height * 0.06;
-        border-radius: Tokens.shape-full;
-        background: Tokens.brand-ink;
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: Tokens.surface;
+        stroke-width: 1.4px;
+        fill: transparent;
+        commands: "M3 7 L12 12 L21 7 M12 12 L12 22";
     }
 }
 
-// ---------------------------------------------------------------------------
-// Small pieces
-// ---------------------------------------------------------------------------
+export component Avatar inherits Rectangle {
+    in property <length> avatar-size: 80px;
+    in property <bool> online: true;
+    width: avatar-size;
+    height: avatar-size;
+    background: transparent;
 
-export component Pill inherits Rectangle {
-    in property <string> text: "";
-    in property <color> pill-color: Tokens.surface-container-highest;
-    in property <color> label-color: Tokens.on-surface-variant;
-    height: 26px;
-    min-width: 44px;
-    border-radius: Tokens.shape-full;
-    background: pill-color;
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: Tokens.shape-full;
+        background: #e2b58c;
+        clip: true;
 
-    HorizontalLayout {
-        alignment: center;
-        padding-left: 10px;
-        padding-right: 10px;
-        Text {
-            text: root.text;
-            color: root.label-color;
-            font-size: Tokens.label-small;
-            font-weight: 600;
-            vertical-alignment: center;
-            overflow: elide;
+        Rectangle {
+            y: 0;
+            width: parent.width;
+            height: parent.height * 0.3;
+            background: #5b3a24;
+        }
+        Rectangle {
+            x: parent.width * 0.24;
+            y: parent.height * 0.44;
+            width: parent.width * 0.14;
+            height: parent.height * 0.14;
+            background: #2b2b2b;
+        }
+        Rectangle {
+            x: parent.width * 0.62;
+            y: parent.height * 0.44;
+            width: parent.width * 0.14;
+            height: parent.height * 0.14;
+            background: #2b2b2b;
+        }
+        Rectangle {
+            x: parent.width * 0.36;
+            y: parent.height * 0.7;
+            width: parent.width * 0.28;
+            height: parent.height * 0.06;
+            background: #8a4b3a;
         }
     }
+
+    if online : Rectangle {
+        x: parent.width - 16px;
+        y: parent.height - 16px;
+        width: 16px;
+        height: 16px;
+        border-radius: Tokens.shape-full;
+        background: Tokens.status-online;
+        border-width: 3px;
+        border-color: Tokens.surface;
+    }
 }
 
-// M3 states: 0 = filled, 1 = tonal, 2 = text
-export component ActionButton inherits Rectangle {
-    in property <string> text: "Button";
-    in property <int> variant: 0;
-    callback clicked();
-
-    height: variant == 2 ? 40px : 48px;
-    min-width: variant == 2 ? 72px : 112px;
+export component AccountChip inherits Rectangle {
+    height: 36px;
     border-radius: Tokens.shape-full;
-    background: variant == 0 ? Tokens.primary : (variant == 1 ? Tokens.secondary-container : transparent);
+    background: touch.has-hover ? Tokens.surface-container-high : transparent;
     animate background { duration: Tokens.duration-short3; easing: ease-out; }
 
-    // M3 state layer
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 10px;
+        spacing: 8px;
+        alignment: center;
+        Avatar { avatar-size: 26px; online: false; }
+        Text {
+            text: "Tasell";
+            font-size: 13px;
+            font-weight: 600;
+            color: Tokens.on-surface;
+            vertical-alignment: center;
+        }
+        Icon { kind: 9; icon-size: 14px; icon-color: Tokens.on-surface-variant; }
+    }
+
+    touch := TouchArea { }
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+
+// 0 = white filled, 1 = dark tonal, 2 = outline, 3 = danger outline
+export component Button inherits Rectangle {
+    in property <string> text: "Button";
+    in property <int> variant: 0;
+    in property <int> icon: -1;
+    callback clicked();
+
+    height: 40px;
+    min-width: 88px;
+    border-radius: 10px;
+    background: variant == 0 ? Tokens.on-surface : (variant == 1 ? Tokens.surface-container-high : transparent);
+    border-width: variant >= 2 ? 1px : 0px;
+    border-color: variant == 3 ? Tokens.error : Tokens.outline;
+    animate background { duration: Tokens.duration-short3; easing: ease-out; }
+
     Rectangle {
-        x: 0;
-        y: 0;
         width: parent.width;
         height: parent.height;
         border-radius: parent.border-radius;
-        background: variant == 0 ? Tokens.on-primary : (variant == 1 ? Tokens.on-secondary-container : Tokens.primary);
-        opacity: touch.pressed ? 0.12 : (touch.has-hover ? 0.08 : 0.0);
+        background: variant == 0 ? Tokens.surface : Tokens.on-surface;
+        opacity: touch.pressed ? 0.12 : (touch.has-hover ? 0.07 : 0.0);
         animate opacity { duration: Tokens.duration-short2; easing: ease-out; }
     }
 
     HorizontalLayout {
         alignment: center;
-        padding-left: variant == 2 ? 16px : 24px;
-        padding-right: variant == 2 ? 16px : 24px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 8px;
+        if icon >= 0 : Icon {
+            icon-size: 16px;
+            kind: root.icon;
+            icon-color: variant == 0 ? Tokens.surface : (variant == 3 ? Tokens.error : Tokens.on-surface);
+        }
         Text {
             text: root.text;
-            font-size: Tokens.label-large;
+            font-size: 13px;
             font-weight: 600;
-            color: variant == 0 ? Tokens.on-primary : (variant == 1 ? Tokens.on-secondary-container : Tokens.primary);
+            color: variant == 0 ? Tokens.surface : (variant == 3 ? Tokens.error : Tokens.on-surface);
             vertical-alignment: center;
         }
     }
@@ -152,52 +215,90 @@ export component ActionButton inherits Rectangle {
     }
 }
 
-// Light/dark switch. The colours themselves are switched by Rust; this only
-// asks for the other mode.
-export component ThemeSwitch inherits Rectangle {
-    in property <bool> dark: true;
-    callback toggled();
+export component IconButton inherits Rectangle {
+    in property <int> icon: 0;
+    in property <length> button-size: 36px;
+    in property <bool> subtle: false;
+    callback clicked();
 
-    width: 132px;
-    height: 40px;
-    border-radius: Tokens.shape-full;
-    background: Tokens.surface-container-high;
-    animate background { duration: Tokens.duration-medium1; easing: ease-out; }
+    width: button-size;
+    height: button-size;
+    border-radius: 10px;
+    background: subtle ? transparent : (touch.has-hover ? Tokens.surface-container-highest : Tokens.surface-container-high);
+    animate background { duration: Tokens.duration-short3; easing: ease-out; }
 
-    HorizontalLayout {
-        alignment: center;
-        padding-left: 14px;
-        padding-right: 6px;
-        spacing: 10px;
-        Text {
-            text: root.dark ? "Dark" : "Light";
-            font-size: Tokens.label-large;
-            font-weight: 600;
-            color: Tokens.on-surface-variant;
-            vertical-alignment: center;
-            horizontal-stretch: 1;
-        }
-        Rectangle {
-            width: 42px;
-            height: 24px;
-            border-radius: Tokens.shape-full;
-            background: root.dark ? Tokens.primary : Tokens.surface-variant;
-            animate background { duration: Tokens.duration-medium1; easing: ease-out; }
-
-            Rectangle {
-                width: 18px;
-                height: 18px;
-                y: 3px;
-                x: root.dark ? parent.width - 21px : 3px;
-                border-radius: Tokens.shape-full;
-                background: root.dark ? Tokens.on-primary : Tokens.surface-container-lowest;
-                animate x { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
-            }
-        }
+    Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        icon-size: parent.width * 0.5;
+        kind: root.icon;
+        icon-color: Tokens.on-surface;
     }
 
     touch := TouchArea {
-        clicked => { root.toggled(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+export component WindowButton inherits Rectangle {
+    in property <int> icon: 18;
+    in property <bool> danger: false;
+    callback clicked();
+
+    width: 46px;
+    height: 56px;
+    background: touch.has-hover ? (danger ? #e81123 : Tokens.surface-container-high) : transparent;
+    animate background { duration: Tokens.duration-short2; easing: ease-out; }
+
+    Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        icon-size: 15px;
+        kind: root.icon;
+        icon-color: Tokens.on-surface;
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Chip inherits Rectangle {
+    in property <string> text: "";
+    height: 24px;
+    border-radius: 6px;
+    background: Tokens.surface-container-high;
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 8px;
+        padding-right: 8px;
+        Text {
+            text: root.text;
+            font-size: 11px;
+            color: Tokens.on-surface-variant;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component Pill inherits Rectangle {
+    in property <string> text: "";
+    height: 20px;
+    border-radius: 6px;
+    background: Tokens.surface-container-high;
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 7px;
+        padding-right: 7px;
+        Text {
+            text: root.text;
+            font-size: 10px;
+            font-weight: 600;
+            color: Tokens.on-surface-variant;
+            vertical-alignment: center;
+        }
     }
 }
 
@@ -205,85 +306,24 @@ export component ThemeSwitch inherits Rectangle {
 // Navigation
 // ---------------------------------------------------------------------------
 
-component NavIcon inherits Rectangle {
-    in property <int> kind: 0;
-    in property <color> icon-color: Tokens.on-surface-variant;
-    width: 24px;
-    height: 24px;
-    background: transparent;
-
-    if kind == 0 : Path {
-        x: 1px;
-        y: 1px;
-        width: 22px;
-        height: 22px;
-        viewbox-width: 24;
-        viewbox-height: 24;
-        stroke: root.icon-color;
-        stroke-width: 2px;
-        fill: transparent;
-        commands: "M3 10.5 L12 3.5 L21 10.5 M5.5 9.5 L5.5 20 L18.5 20 L18.5 9.5 M10 20 L10 14 L14 14 L14 20";
-    }
-    if kind == 1 : Rectangle {
-        width: parent.width;
-        height: parent.height;
-        background: transparent;
-        Rectangle { x: 2px; y: 2px; width: 8px; height: 8px; border-radius: 2.5px; background: root.icon-color; }
-        Rectangle { x: 14px; y: 2px; width: 8px; height: 8px; border-radius: 2.5px; background: root.icon-color; }
-        Rectangle { x: 2px; y: 14px; width: 8px; height: 8px; border-radius: 2.5px; background: root.icon-color; }
-        Rectangle { x: 14px; y: 14px; width: 8px; height: 8px; border-radius: 2.5px; background: root.icon-color; }
-    }
-    if kind == 2 : Path {
-        x: 1px;
-        y: 1px;
-        width: 22px;
-        height: 22px;
-        viewbox-width: 24;
-        viewbox-height: 24;
-        stroke: root.icon-color;
-        stroke-width: 2px;
-        fill: transparent;
-        commands: "M12 4 L12 15 M7 10.5 L12 15.5 L17 10.5 M4 20 L20 20";
-    }
-    if kind == 3 : Rectangle {
-        width: parent.width;
-        height: parent.height;
-        background: transparent;
-        Rectangle { x: 3px; y: 6px; width: 18px; height: 2px; border-radius: 1px; background: root.icon-color; }
-        Rectangle { x: 15px; y: 3px; width: 8px; height: 8px; border-radius: 4px; background: root.icon-color; }
-        Rectangle { x: 3px; y: 12px; width: 18px; height: 2px; border-radius: 1px; background: root.icon-color; }
-        Rectangle { x: 6px; y: 9px; width: 8px; height: 8px; border-radius: 4px; background: root.icon-color; }
-        Rectangle { x: 3px; y: 18px; width: 18px; height: 2px; border-radius: 1px; background: root.icon-color; }
-        Rectangle { x: 12px; y: 15px; width: 8px; height: 8px; border-radius: 4px; background: root.icon-color; }
-    }
-}
-
-component NavButton inherits Rectangle {
-    in property <string> label: "Home";
-    in property <int> kind: 0;
+component RailButton inherits Rectangle {
+    in property <int> icon: 0;
     in property <bool> selected: false;
     callback clicked();
 
-    height: 64px;
-    border-radius: Tokens.shape-full;
-    background: transparent;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: selected ? Tokens.surface-container-highest : (touch.has-hover ? Tokens.surface-container : transparent);
+    animate background { duration: Tokens.duration-medium1; easing: ease-out; }
 
-    VerticalLayout {
-        alignment: center;
-        spacing: 4px;
-        NavIcon {
-            kind: root.kind;
-            icon-color: root.selected ? Tokens.on-secondary-container : Tokens.on-surface-variant;
-            animate icon-color { duration: Tokens.duration-medium1; easing: ease-out; }
-        }
-        Text {
-            text: root.label;
-            font-size: Tokens.label-small;
-            font-weight: root.selected ? 700 : 500;
-            color: root.selected ? Tokens.on-secondary-container : Tokens.on-surface-variant;
-            horizontal-alignment: center;
-            animate color { duration: Tokens.duration-medium1; easing: ease-out; }
-        }
+    Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        icon-size: 22px;
+        kind: root.icon;
+        icon-color: root.selected ? Tokens.on-surface : Tokens.on-surface-variant;
+        animate icon-color { duration: Tokens.duration-medium1; easing: ease-out; }
     }
 
     touch := TouchArea {
@@ -295,89 +335,43 @@ export component NavRail inherits Rectangle {
     in-out property <int> current: 0;
     callback selected(int);
 
-    width: 92px;
-    background: Tokens.surface;
+    width: 60px;
+    background: transparent;
 
-    property <length> item-height: 64px;
-    property <length> item-gap: 8px;
-    property <length> items-top: 96px;
-
-    PandaMark {
-        x: (parent.width - 40px) / 2;
-        y: 22px;
-        mark-size: 40px;
-    }
-    Text {
-        x: 0;
-        y: 66px;
-        width: parent.width;
-        height: 16px;
-        text: "PANDA";
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 1.5px;
-        color: Tokens.on-surface-variant;
-        horizontal-alignment: center;
-    }
-
-    // Animated selection indicator (sliding pill).
-    Rectangle {
-        x: 10px;
-        width: 72px;
-        height: 64px;
-        y: root.items-top + root.current * (root.item-height + root.item-gap);
-        border-radius: Tokens.shape-full;
-        background: Tokens.secondary-container;
-        animate y { duration: Tokens.duration-long1; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
-        animate background { duration: Tokens.duration-medium1; easing: ease-out; }
-    }
-
-    NavButton {
-        x: 10px;
-        width: 72px;
-        y: root.items-top;
-        label: "Home";
-        kind: 0;
+    RailButton {
+        x: 8px;
+        y: 16px;
+        icon: 0;
         selected: root.current == 0;
         clicked => { root.selected(0); }
     }
-    NavButton {
-        x: 10px;
-        width: 72px;
-        y: root.items-top + (root.item-height + root.item-gap);
-        label: "Instances";
-        kind: 1;
+    RailButton {
+        x: 8px;
+        y: 68px;
+        icon: 1;
         selected: root.current == 1;
         clicked => { root.selected(1); }
     }
-    NavButton {
-        x: 10px;
-        width: 72px;
-        y: root.items-top + (root.item-height + root.item-gap) * 2;
-        label: "Downloads";
-        kind: 2;
+    RailButton {
+        x: 8px;
+        y: 120px;
+        icon: 2;
         selected: root.current == 2;
         clicked => { root.selected(2); }
     }
-    NavButton {
-        x: 10px;
-        width: 72px;
-        y: root.items-top + (root.item-height + root.item-gap) * 3;
-        label: "Settings";
-        kind: 3;
+    RailButton {
+        x: 8px;
+        y: 172px;
+        icon: 3;
         selected: root.current == 3;
         clicked => { root.selected(3); }
     }
 
-    Text {
-        x: 0;
-        y: parent.height - 32px;
-        width: parent.width;
-        height: 20px;
-        text: "v0.1.0";
-        font-size: 10px;
-        color: Tokens.on-surface-variant;
-        horizontal-alignment: center;
+    RailButton {
+        x: 8px;
+        y: parent.height - 60px;
+        icon: 4;
+        selected: false;
     }
 }
 
@@ -385,94 +379,194 @@ export component NavRail inherits Rectangle {
 // Top bar
 // ---------------------------------------------------------------------------
 
-component SearchField inherits Rectangle {
+export component TopBar inherits Rectangle {
+    callback window-minimize();
+    callback window-maximize();
+    callback window-close();
+
+    height: 56px;
+    background: Tokens.surface;
+    border-width: 1px;
+    border-color: Tokens.outline-variant;
+
+    WindowMoveArea { }
+
+    HorizontalLayout {
+        padding-left: 16px;
+        spacing: 10px;
+
+        VerticalLayout {
+            alignment: center;
+            BrandMark { mark-size: 26px; }
+        }
+        Text {
+            text: "PandaLauncher";
+            font-size: 15px;
+            font-weight: 700;
+            color: Tokens.on-surface;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Pill { text: "v0.1.0"; }
+        }
+
+        Rectangle { horizontal-stretch: 1; background: transparent; }
+
+        VerticalLayout {
+            alignment: center;
+            AccountChip { }
+        }
+
+        WindowButton {
+            icon: 18;
+            clicked => { root.window-minimize(); }
+        }
+        WindowButton {
+            icon: 19;
+            clicked => { root.window-maximize(); }
+        }
+        WindowButton {
+            icon: 20;
+            danger: true;
+            clicked => { root.window-close(); }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Inputs
+// ---------------------------------------------------------------------------
+
+export component SearchField inherits Rectangle {
     in-out property <string> text;
     callback edited(string);
 
-    height: 48px;
-    width: input.has-focus ? 380px : 260px;
-    border-radius: Tokens.shape-full;
-    background: input.has-focus ? Tokens.surface-container-highest : Tokens.surface-container;
-    border-width: input.has-focus ? 1px : 0px;
-    border-color: Tokens.primary;
-    animate width { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
-    animate background { duration: Tokens.duration-short3; easing: ease-out; }
-    animate border-width { duration: Tokens.duration-short3; easing: ease-out; }
+    height: 36px;
+    border-radius: 8px;
+    background: Tokens.surface-container-low;
+    border-width: 1px;
+    border-color: input.has-focus ? Tokens.outline : Tokens.outline-variant;
+    animate border-color { duration: Tokens.duration-short3; easing: ease-out; }
 
-    // Magnifier
-    Path {
-        x: 13px;
-        y: 12px;
-        width: 22px;
-        height: 22px;
-        viewbox-width: 24;
-        viewbox-height: 24;
-        stroke: Tokens.on-surface-variant;
-        stroke-width: 2px;
-        fill: transparent;
-        commands: "M10 3 A7 7 0 1 0 10 17 A7 7 0 1 0 10 3 M15.5 15.5 L21 21";
+    Icon {
+        x: 10px;
+        y: (parent.height - self.height) / 2;
+        icon-size: 16px;
+        kind: 7;
+        icon-color: Tokens.on-surface-variant;
     }
-
     Text {
-        x: 44px;
+        x: 34px;
         y: 0;
-        width: parent.width - 60px;
+        width: parent.width - 46px;
         height: parent.height;
-        text: "Search instances, versions, mods";
+        text: "Search Mod (0)...";
         visible: input.text == "";
+        font-size: 12px;
         color: Tokens.on-surface-variant;
-        font-size: Tokens.body-medium;
         vertical-alignment: center;
         overflow: elide;
     }
-
     input := TextInput {
-        x: 44px;
+        x: 34px;
         y: 0;
-        width: parent.width - 60px;
+        width: parent.width - 46px;
         height: parent.height;
         single-line: true;
+        font-size: 12px;
         color: Tokens.on-surface;
-        font-size: Tokens.body-medium;
         vertical-alignment: center;
         edited => { root.edited(input.text); }
     }
     text <=> input.text;
 }
 
-export component TopBar inherits Rectangle {
-    in property <string> title: "Home";
-    in property <bool> dark: true;
-    callback theme-set(bool);
-    callback search-changed(string);
+export component TextField inherits Rectangle {
+    in-out property <string> text;
+    callback edited(string);
 
-    height: 80px;
-    background: Tokens.surface;
+    height: 40px;
+    border-radius: 8px;
+    background: Tokens.surface-container-low;
+    border-width: 1px;
+    border-color: input.has-focus ? Tokens.outline : Tokens.outline-variant;
+    animate border-color { duration: Tokens.duration-short3; easing: ease-out; }
 
-    Text {
-        x: 32px;
+    input := TextInput {
+        x: 12px;
         y: 0;
-        width: search.x - 56px;
+        width: parent.width - 24px;
         height: parent.height;
-        text: root.title;
-        font-size: Tokens.headline-small;
-        font-weight: 700;
+        single-line: true;
+        font-size: 13px;
         color: Tokens.on-surface;
         vertical-alignment: center;
-        overflow: elide;
+        edited => { root.edited(input.text); }
+    }
+    text <=> input.text;
+}
+
+export component Tab inherits Rectangle {
+    in property <string> text: "";
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 32px;
+    border-radius: 8px;
+    background: selected ? Tokens.surface-container-high : (touch.has-hover ? Tokens.surface-container : transparent);
+    animate background { duration: Tokens.duration-short3; easing: ease-out; }
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: 12px;
+        padding-right: 12px;
+        Text {
+            text: root.text;
+            font-size: 12px;
+            font-weight: root.selected ? 600 : 500;
+            color: root.selected ? Tokens.on-surface : Tokens.on-surface-variant;
+            vertical-alignment: center;
+        }
     }
 
-    search := SearchField {
-        x: theme.x - self.width - 16px;
-        y: (parent.height - self.height) / 2;
-        edited(t) => { root.search-changed(t); }
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component SubNavItem inherits Rectangle {
+    in property <string> text: "";
+    in property <bool> selected: false;
+    callback clicked();
+
+    height: 34px;
+    background: touch.has-hover ? Tokens.surface-container : transparent;
+    animate background { duration: Tokens.duration-short3; easing: ease-out; }
+
+    Rectangle {
+        x: 0;
+        y: 7px;
+        width: 2px;
+        height: parent.height - 14px;
+        border-radius: 1px;
+        background: Tokens.on-surface;
+        visible: root.selected;
+    }
+    Text {
+        x: 16px;
+        y: 0;
+        width: parent.width - 16px;
+        height: parent.height;
+        text: root.text;
+        font-size: 13px;
+        font-weight: root.selected ? 600 : 400;
+        color: root.selected ? Tokens.on-surface : Tokens.on-surface-variant;
+        vertical-alignment: center;
     }
 
-    theme := ThemeSwitch {
-        x: parent.width - self.width - 32px;
-        y: (parent.height - self.height) / 2;
-        dark: root.dark;
-        toggled => { root.theme-set(!root.dark); }
+    touch := TouchArea {
+        clicked => { root.clicked(); }
     }
 }
 
@@ -482,78 +576,84 @@ export component TopBar inherits Rectangle {
 
 export component InstanceCard inherits Rectangle {
     in property <InstanceItem> item;
-    in property <bool> selected: false;
+    in property <int> art: 0;
     callback clicked();
 
-    width: 224px;
-    height: 180px;
-    border-radius: Tokens.shape-xl;
-    background: selected ? Tokens.secondary-container : Tokens.surface-container;
-    border-width: 1px;
-    border-color: selected ? Tokens.secondary : Tokens.outline-variant;
-    animate background { duration: Tokens.duration-medium1; easing: ease-out; }
-    animate border-color { duration: Tokens.duration-medium1; easing: ease-out; }
-
-    VerticalLayout {
-        padding: 16px;
-        spacing: 10px;
-        HorizontalLayout {
-            spacing: 10px;
-            Rectangle {
-                width: 40px;
-                height: 40px;
-                border-radius: Tokens.shape-md;
-                background: selected ? Tokens.secondary : Tokens.primary-container;
-                animate background { duration: Tokens.duration-medium1; easing: ease-out; }
-                Text {
-                    width: parent.width;
-                    height: parent.height;
-                    text: root.item.monogram;
-                    font-size: Tokens.title-large;
-                    font-weight: 700;
-                    color: selected ? Tokens.on-secondary : Tokens.on-primary-container;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-            }
-            VerticalLayout {
-                spacing: 2px;
-                alignment: center;
-                Text {
-                    text: root.item.name;
-                    font-size: Tokens.body-large;
-                    font-weight: 600;
-                    color: Tokens.on-surface;
-                    overflow: elide;
-                }
-                Text {
-                    text: root.item.version-line;
-                    font-size: Tokens.body-small;
-                    color: Tokens.on-surface-variant;
-                    overflow: elide;
-                }
-            }
-        }
-        Rectangle { vertical-stretch: 1; background: transparent; }
-        HorizontalLayout {
-            spacing: 8px;
-            Pill {
-                text: root.item.meta-line;
-                pill-color: selected ? Tokens.secondary : Tokens.surface-container-highest;
-                label-color: selected ? Tokens.on-secondary : Tokens.on-surface-variant;
-            }
-            Rectangle { horizontal-stretch: 1; background: transparent; }
-            Text {
-                text: root.selected ? "Selected" : "Open";
-                font-size: Tokens.label-small;
-                font-weight: 600;
-                color: selected ? Tokens.on-secondary-container : Tokens.primary;
-                vertical-alignment: center;
-            }
-        }
-    }
+    height: 190px;
+    border-radius: 12px;
+    clip: true;
+    background: art == 0 ? @linear-gradient(160deg, #2f86c4, #0b2c47)
+        : art == 1 ? @linear-gradient(160deg, #d97a3a, #4a1f12)
+        : art == 2 ? @linear-gradient(160deg, #4f8f4a, #14260f)
+        : @linear-gradient(160deg, #6a5acd, #1a1533);
 
     touch := TouchArea {
         clicked => { root.clicked(); }
+    }
+
+    // Placeholder art: a big monogram until real banners arrive.
+    Text {
+        x: 18px;
+        y: 10px;
+        text: root.item.monogram;
+        font-size: 72px;
+        font-weight: 800;
+        color: Tokens.on-surface;
+        opacity: 0.08;
+    }
+
+    Rectangle {
+        y: parent.height - 110px;
+        width: parent.width;
+        height: 110px;
+        background: @linear-gradient(180deg, transparent, #000000e6);
+    }
+
+    Text {
+        x: 16px;
+        y: parent.height - 92px;
+        width: parent.width - 32px;
+        text: root.item.name;
+        font-size: 18px;
+        font-weight: 700;
+        color: Tokens.on-surface;
+        overflow: elide;
+    }
+    Text {
+        x: 16px;
+        y: parent.height - 66px;
+        width: parent.width - 32px;
+        text: root.item.meta-line;
+        font-size: 12px;
+        color: Tokens.on-surface-variant;
+        overflow: elide;
+    }
+
+    if touch.has-hover : HorizontalLayout {
+        x: 16px;
+        y: parent.height - 48px;
+        spacing: 8px;
+        Button {
+            text: "Install";
+            icon: 2;
+            height: 32px;
+            min-width: 84px;
+            clicked => { root.clicked(); }
+        }
+        IconButton {
+            icon: 10;
+            button-size: 32px;
+            clicked => { root.clicked(); }
+        }
+        IconButton {
+            icon: 11;
+            button-size: 32px;
+            clicked => { root.clicked(); }
+        }
+        IconButton {
+            icon: 13;
+            button-size: 32px;
+            clicked => { root.clicked(); }
+        }
     }
 }
