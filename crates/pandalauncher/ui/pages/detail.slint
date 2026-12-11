@@ -1,0 +1,153 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tokens } from "../tokens.slint";
+import { Button, Chip, Icon, IconButton, SearchField, Tab } from "../components.slint";
+import { InstanceItem } from "../types.slint";
+
+export component DetailPage inherits Rectangle {
+    in property <InstanceItem> item;
+    in property <int> art: 0;
+    callback back();
+    callback open-settings();
+
+    property <int> tab: 0;
+    property <string> tab-name: tab == 0 ? "Mods" : tab == 1 ? "Resource Packs" : tab == 2 ? "Datapacks" : "Shaders";
+
+    background: transparent;
+
+    scroll := ScrollView {
+        VerticalLayout {
+            width: scroll.visible-width;
+            padding-left: 36px;
+            padding-right: 36px;
+            padding-top: 16px;
+            padding-bottom: 24px;
+            spacing: 18px;
+
+            // --- Banner ---------------------------------------------------
+            Rectangle {
+                height: 220px;
+                border-radius: 12px;
+                clip: true;
+                background: art == 0 ? @linear-gradient(160deg, #2f86c4, #0b2c47)
+                    : art == 1 ? @linear-gradient(160deg, #d97a3a, #4a1f12)
+                    : art == 2 ? @linear-gradient(160deg, #4f8f4a, #14260f)
+                    : @linear-gradient(160deg, #6a5acd, #1a1533);
+
+                Text {
+                    x: 20px;
+                    y: 40px;
+                    text: root.item.monogram;
+                    font-size: 96px;
+                    font-weight: 800;
+                    color: Tokens.on-surface;
+                    opacity: 0.08;
+                }
+
+                Rectangle {
+                    y: parent.height - 120px;
+                    height: 120px;
+                    background: @linear-gradient(180deg, transparent, #000000cc);
+                }
+
+                IconButton {
+                    x: 16px;
+                    y: 16px;
+                    icon: 8;
+                    clicked => { root.back(); }
+                }
+
+                Text {
+                    x: 20px;
+                    y: parent.height - 92px;
+                    text: root.item.name;
+                    font-size: 26px;
+                    font-weight: 700;
+                    color: Tokens.on-surface;
+                }
+
+                HorizontalLayout {
+                    x: 20px;
+                    y: parent.height - 52px;
+                    width: parent.width - 40px;
+                    spacing: 6px;
+                    alignment: start;
+                    Chip { text: root.item.loader; horizontal-stretch: 0; }
+                    Chip { text: root.item.version; horizontal-stretch: 0; }
+                }
+
+                HorizontalLayout {
+                    x: 20px;
+                    y: parent.height - 56px;
+                    width: parent.width - 40px;
+                    spacing: 8px;
+                    alignment: end;
+                    IconButton { icon: 10; }
+                    IconButton { icon: 11; }
+                    IconButton { icon: 12; }
+                    IconButton { icon: 3; clicked => { root.open-settings(); } }
+                    Button { text: "Install"; icon: 2; }
+                }
+            }
+
+            // --- Tabs -----------------------------------------------------
+            HorizontalLayout {
+                spacing: 4px;
+                alignment: start;
+                Tab { text: "Mods"; selected: root.tab == 0; clicked => { root.tab = 0; } }
+                Tab { text: "Resource Packs"; selected: root.tab == 1; clicked => { root.tab = 1; } }
+                Tab { text: "Datapacks"; selected: root.tab == 2; clicked => { root.tab = 2; } }
+                Tab { text: "Shaders"; selected: root.tab == 3; clicked => { root.tab = 3; } }
+            }
+
+            // --- Toolbar --------------------------------------------------
+            HorizontalLayout {
+                spacing: 8px;
+                Text {
+                    text: root.tab-name + " (0)";
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: Tokens.on-surface;
+                    vertical-alignment: center;
+                }
+                Rectangle { horizontal-stretch: 1; background: transparent; }
+                SearchField { width: 260px; }
+                Button { text: "Install Mod"; icon: 6; horizontal-stretch: 0; }
+                IconButton { icon: 16; }
+            }
+
+            // --- Empty state ----------------------------------------------
+            Rectangle {
+                height: 190px;
+                border-radius: 12px;
+                background: Tokens.surface-container-low;
+                border-width: 1px;
+                border-color: Tokens.outline-variant;
+
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 8px;
+                    HorizontalLayout {
+                        alignment: center;
+                        Icon {
+                            icon-size: 28px;
+                            kind: 17;
+                            icon-color: Tokens.on-surface-variant;
+                        }
+                    }
+                    Text {
+                        text: root.tab == 0 ? "No mods in this Instance" : "Nothing in this " + root.tab-name + " folder";
+                        font-size: 13px;
+                        color: Tokens.on-surface;
+                        horizontal-alignment: center;
+                    }
+                    Text {
+                        text: root.tab == 0 ? "Drag .jar files to mods folder or install from Explore" : "Files you add will appear here";
+                        font-size: 12px;
+                        color: Tokens.on-surface-variant;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

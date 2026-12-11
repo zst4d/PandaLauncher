@@ -1,254 +1,213 @@
 import { ScrollView } from "std-widgets.slint";
 import { Tokens } from "../tokens.slint";
-import { InstanceItem } from "../types.slint";
-import { ActionButton, InstanceCard, PandaMark, Pill } from "../components.slint";
-
-component PlayCard inherits Rectangle {
-    in property <InstanceItem> item;
-    in-out property <string> note: "";
-    callback settings-requested();
-
-    min-height: 240px;
-    border-radius: Tokens.shape-xl;
-    background: Tokens.surface-container-high;
-    border-width: 1px;
-    border-color: Tokens.outline-variant;
-    clip: true;
-
-    HorizontalLayout {
-        spacing: 28px;
-        padding: 28px;
-
-        VerticalLayout {
-            horizontal-stretch: 2;
-            spacing: 8px;
-            alignment: center;
-
-            HorizontalLayout {
-                spacing: 0px;
-                alignment: start;
-                Pill {
-                    text: "Ready to play";
-                    pill-color: Tokens.primary-container;
-                    label-color: Tokens.on-primary-container;
-                }
-                Rectangle { horizontal-stretch: 1; background: transparent; }
-            }
-            Text {
-                text: root.item.name;
-                font-size: Tokens.headline-large;
-                font-weight: 700;
-                color: Tokens.on-surface;
-                overflow: elide;
-            }
-            Text {
-                text: root.item.version-line;
-                font-size: Tokens.body-medium;
-                color: Tokens.on-surface-variant;
-                overflow: elide;
-            }
-            Text {
-                text: root.item.meta-line;
-                font-size: Tokens.body-small;
-                color: Tokens.on-surface-variant;
-            }
-            Rectangle { height: 6px; background: transparent; }
-            HorizontalLayout {
-                spacing: 12px;
-                ActionButton {
-                    text: "Play";
-                    variant: 0;
-                    horizontal-stretch: 0;
-                    clicked => {
-                        // Honest placeholder: launching is not built yet.
-                        root.note = "Launching the game arrives in phase 6.";
-                    }
-                }
-                ActionButton {
-                    text: "Instance settings";
-                    variant: 2;
-                    horizontal-stretch: 0;
-                    clicked => { root.settings-requested(); }
-                }
-                Rectangle { horizontal-stretch: 1; background: transparent; }
-            }
-            if root.note != "" : Text {
-                text: root.note;
-                font-size: Tokens.label-medium;
-                color: Tokens.on-surface-variant;
-            }
-        }
-
-        Rectangle {
-            horizontal-stretch: 1;
-            min-width: 200px;
-            border-radius: Tokens.shape-xl;
-            background: @linear-gradient(135deg, Tokens.primary-container, Tokens.tertiary-container);
-            clip: true;
-
-            PandaMark {
-                x: (parent.width - 112px) / 2;
-                y: (parent.height - 112px) / 2;
-                mark-size: 112px;
-            }
-        }
-    }
-}
+import { Avatar, Button, Icon } from "../components.slint";
 
 export component HomePage inherits Rectangle {
-    in property <[InstanceItem]> instances;
-    in-out property <int> selected-index: 0;
-    callback instance-selected(int);
-    callback manage-requested();
-    callback instance-settings-requested();
+    callback theme-set(bool);
 
     background: transparent;
 
-    // Safe index for the hero: only used when the list is not empty.
-    property <int> hero-index: root.selected-index < root.instances.length ? root.selected-index : 0;
-
     scroll := ScrollView {
-        width: parent.width;
-        height: parent.height;
-        content-width: self.width;
-        content-height: content.preferred-height;
+        VerticalLayout {
+            width: scroll.visible-width;
+            padding-left: 36px;
+            padding-right: 36px;
+            padding-top: 24px;
+            padding-bottom: 24px;
+            spacing: 28px;
 
-        content := VerticalLayout {
-            width: scroll.content-width;
-            padding: Tokens.space-5;
-            spacing: Tokens.space-4;
-            alignment: start;
-
-            // Page header
+            // --- Greeting -------------------------------------------------
             HorizontalLayout {
-                spacing: Tokens.space-3;
+                spacing: 20px;
+
+                Avatar { avatar-size: 80px; }
+
                 VerticalLayout {
-                    horizontal-stretch: 1;
-                    spacing: 4px;
+                    spacing: 6px;
+                    alignment: center;
                     Text {
-                        text: "Welcome back, Tasell";
-                        font-size: Tokens.headline-large;
+                        text: "Good Evening, Tasell";
+                        font-size: 32px;
                         font-weight: 700;
                         color: Tokens.on-surface;
                     }
-                    Text {
-                        text: "Pick an instance and jump back in.";
-                        font-size: Tokens.body-large;
-                        color: Tokens.on-surface-variant;
-                    }
-                }
-                Pill {
-                    text: "Phase 1 - UI shell";
-                    pill-color: Tokens.secondary-container;
-                    label-color: Tokens.on-secondary-container;
-                }
-            }
-
-            // Hero
-            if root.instances.length > 0 : PlayCard {
-                item: root.instances[root.hero-index];
-                settings-requested => { root.instance-settings-requested(); }
-            }
-            if root.instances.length == 0 : Rectangle {
-                min-height: 240px;
-                border-radius: Tokens.shape-xl;
-                background: Tokens.surface-container-high;
-                border-width: 1px;
-                border-color: Tokens.outline-variant;
-
-                HorizontalLayout {
-                    padding: 28px;
-                    spacing: 28px;
-                    VerticalLayout {
-                        horizontal-stretch: 2;
+                    HorizontalLayout {
                         spacing: 8px;
                         alignment: center;
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            border-radius: Tokens.shape-full;
+                            background: Tokens.status-online;
+                        }
                         Text {
-                            text: "No instances yet";
-                            font-size: Tokens.headline-small;
-                            font-weight: 700;
+                            text: "Online";
+                            font-size: 13px;
                             color: Tokens.on-surface;
                         }
                         Text {
-                            text: "Instance management arrives in phase 2. Then this card starts your newest instance.";
-                            font-size: Tokens.body-large;
+                            text: "·";
+                            font-size: 13px;
                             color: Tokens.on-surface-variant;
-                            wrap: word-wrap;
                         }
-                    }
-                    Rectangle {
-                        horizontal-stretch: 1;
-                        min-width: 200px;
-                        border-radius: Tokens.shape-xl;
-                        background: Tokens.surface-container-low;
-                        PandaMark {
-                            x: (parent.width - 96px) / 2;
-                            y: (parent.height - 96px) / 2;
-                            mark-size: 96px;
+                        Text {
+                            text: "Ready to Play";
+                            font-size: 13px;
+                            color: Tokens.on-surface-variant;
                         }
                     }
                 }
-            }
 
-            // Instances
-            HorizontalLayout {
-                spacing: Tokens.space-3;
-                Text {
-                    horizontal-stretch: 1;
-                    text: "Your instances";
-                    font-size: Tokens.title-large;
-                    font-weight: 600;
-                    color: Tokens.on-surface;
-                    vertical-alignment: center;
-                }
-                ActionButton {
-                    text: "Manage all";
-                    variant: 2;
-                    clicked => { root.manage-requested(); }
-                }
-            }
+                Rectangle { horizontal-stretch: 1; background: transparent; }
 
-            if root.instances.length > 0 : Flickable {
-                height: 180px;
-                // Keep the page ScrollView from growing to the card row width.
-                preferred-width: 0px;
-                content-width: cards.preferred-width;
-                content-height: self.height;
-                cards := HorizontalLayout {
-                    spacing: Tokens.space-4;
-                    for item[i] in root.instances : InstanceCard {
-                        item: item;
-                        selected: i == root.selected-index;
-                        clicked => { root.instance-selected(i); }
-                    }
-                }
-            }
-            if root.instances.length == 0 : Rectangle {
-                height: 132px;
-                border-radius: Tokens.shape-xl;
-                background: Tokens.surface-container;
-                border-width: 1px;
-                border-color: Tokens.outline-variant;
                 VerticalLayout {
-                    alignment: center;
-                    spacing: 6px;
+                    spacing: 8px;
+                    alignment: start;
+                    HorizontalLayout {
+                        alignment: end;
+                        Rectangle {
+                            width: 40px;
+                            height: 40px;
+                            border-radius: Tokens.shape-full;
+                            background: touch.has-hover ? Tokens.surface-container-high : Tokens.surface-container;
+                            animate background { duration: Tokens.duration-short3; easing: ease-out; }
+                            Icon {
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                icon-size: 18px;
+                                kind: 15;
+                                icon-color: Tokens.on-surface;
+                            }
+                            touch := TouchArea {
+                                clicked => { root.theme-set(!Tokens.dark); }
+                            }
+                        }
+                    }
                     Text {
-                        text: "Nothing to show here";
-                        font-size: Tokens.title-medium;
+                        text: "Friday, December 11";
+                        font-size: 15px;
                         font-weight: 600;
                         color: Tokens.on-surface;
-                        horizontal-alignment: center;
+                        horizontal-alignment: right;
                     }
                     Text {
-                        text: "When you add an instance it appears in this row.";
-                        font-size: Tokens.body-medium;
+                        text: "2026";
+                        font-size: 12px;
                         color: Tokens.on-surface-variant;
-                        horizontal-alignment: center;
+                        horizontal-alignment: right;
                     }
                 }
             }
 
-            Rectangle { height: 8px; background: transparent; }
+            // --- News and recent -----------------------------------------
+            HorizontalLayout {
+                spacing: 32px;
+
+                // News feed
+                VerticalLayout {
+                    horizontal-stretch: 2;
+                    min-width: 420px;
+                    spacing: 14px;
+                    alignment: start;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Icon { icon-size: 16px; kind: 22; icon-color: Tokens.on-surface; }
+                        Text {
+                            text: "News Feed";
+                            font-size: 15px;
+                            font-weight: 600;
+                            color: Tokens.on-surface;
+                        }
+                    }
+
+                    Rectangle {
+                    height: 380px;
+                    border-radius: 16px;
+                    background: Tokens.surface-container-low;
+                    border-width: 1px;
+                    border-color: Tokens.outline-variant;
+
+                    VerticalLayout {
+                        padding: 24px;
+                        spacing: 0;
+
+                        HorizontalLayout {
+                            Text {
+                                text: "NEWS";
+                                font-size: 11px;
+                                font-weight: 700;
+                                letter-spacing: 1.2px;
+                                color: Tokens.on-surface;
+                            }
+                            Rectangle { horizontal-stretch: 1; background: transparent; }
+                            Icon { icon-size: 26px; kind: 14; icon-color: Tokens.on-surface; }
+                        }
+
+                        Rectangle { vertical-stretch: 1; background: transparent; }
+
+                        Text {
+                            text: "OCT 1, 2026";
+                            font-size: 11px;
+                            font-weight: 600;
+                            letter-spacing: 0.6px;
+                            color: Tokens.on-surface-variant;
+                        }
+                        Text {
+                            text: "Welcome to PandaLauncher";
+                            font-size: 26px;
+                            font-weight: 700;
+                            color: Tokens.on-surface;
+                            wrap: word-wrap;
+                        }
+                        Text {
+                            text: "PandaLauncher is officially here. Built to make playing Minecraft simpler, cleaner, and more enjoyable. Join our Discord to stay up to date with the...";
+                            font-size: 13px;
+                            color: Tokens.on-surface-variant;
+                            wrap: word-wrap;
+                            height: 42px;
+                            overflow: elide;
+                        }
+                        Rectangle { height: 16px; background: transparent; }
+                        HorizontalLayout {
+                            alignment: start;
+                            Button {
+                                text: "Read More";
+                                icon: 21;
+                                variant: 1;
+                                clicked => { }
+                            }
+                        }
+                    }
+                    }
+                }
+
+                // Jump back in
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    min-width: 220px;
+                    spacing: 14px;
+                    alignment: start;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Icon { icon-size: 16px; kind: 16; icon-color: Tokens.on-surface; }
+                        Text {
+                            text: "Jump Back In";
+                            font-size: 15px;
+                            font-weight: 600;
+                            color: Tokens.on-surface;
+                        }
+                    }
+                    Text {
+                        text: "Your recently played installations will appear here.";
+                        font-size: 13px;
+                        color: Tokens.on-surface-variant;
+                        wrap: word-wrap;
+                    }
+                }
+            }
         }
     }
 }

@@ -1,0 +1,82 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tokens } from "../tokens.slint";
+import { Button, InstanceCard } from "../components.slint";
+import { InstanceItem } from "../types.slint";
+
+export component InstancesPage inherits Rectangle {
+    in property <[InstanceItem]> instances;
+    callback open-instance(int);
+
+    background: transparent;
+
+    scroll := ScrollView {
+        VerticalLayout {
+            width: scroll.visible-width;
+            padding-left: 36px;
+            padding-right: 36px;
+            padding-top: 24px;
+            padding-bottom: 24px;
+            spacing: 20px;
+
+            HorizontalLayout {
+                VerticalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: "Instances";
+                        font-size: 28px;
+                        font-weight: 700;
+                        color: Tokens.on-surface;
+                    }
+                    Text {
+                        text: "Manage your Minecraft installations";
+                        font-size: 13px;
+                        color: Tokens.on-surface-variant;
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; background: transparent; }
+                Button {
+                    text: "Instance";
+                    icon: 6;
+                    horizontal-stretch: 0;
+                    clicked => { }
+                }
+            }
+
+            Text {
+                text: "My Instances";
+                font-size: 15px;
+                font-weight: 600;
+                color: Tokens.on-surface;
+                vertical-stretch: 0;
+            }
+
+            HorizontalLayout {
+                spacing: 20px;
+                for item[i] in root.instances : InstanceCard {
+                    horizontal-stretch: 1;
+                    min-width: 240px;
+                    item: item;
+                    art: i;
+                    clicked => { root.open-instance(i); }
+                }
+            }
+
+            Rectangle { vertical-stretch: 1; background: transparent; }
+
+            if root.instances.length == 0 : Rectangle {
+                height: 160px;
+                border-radius: 12px;
+                background: Tokens.surface-container-low;
+                border-width: 1px;
+                border-color: Tokens.outline-variant;
+                Text {
+                    text: "No instances yet";
+                    font-size: 13px;
+                    color: Tokens.on-surface-variant;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
