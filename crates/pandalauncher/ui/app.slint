@@ -26,6 +26,11 @@ export component AppWindow inherits Window {
     callback window-minimize();
     callback window-maximize();
     callback window-close();
+    callback create-instance();
+    callback rename-instance(int, string);
+    callback duplicate-instance(int);
+    callback delete-instance(int);
+    callback trash-instance(int);
 
     property <int> rail-index: root.page == 4 ? 1 : (root.page == 5 ? 3 : root.page);
     property <int> safe-index: root.selected-index >= 0 && root.selected-index < root.instances.length ? root.selected-index : 0;
@@ -84,7 +89,12 @@ export component AppWindow inherits Window {
                     visible: root.page == 0 || self.opacity > 0.01;
                     animate opacity { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
                     animate y { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                    instances: root.instances;
                     theme-set(value) => { root.theme-set(value); }
+                    open-instance(i) => {
+                        root.selected-index = i;
+                        root.page = 4;
+                    }
                 }
 
                 InstancesPage {
@@ -100,6 +110,8 @@ export component AppWindow inherits Window {
                         root.selected-index = i;
                         root.page = 4;
                     }
+                    create-instance => { root.create-instance(); }
+                    trash-instance(i) => { root.trash-instance(i); }
                 }
 
                 DownloadsPage {
@@ -137,6 +149,9 @@ export component AppWindow inherits Window {
                     item: root.instances[root.safe-index];
                     art: root.safe-index;
                     back => { root.page = 4; }
+                    rename(value) => { root.rename-instance(root.safe-index, value); }
+                    duplicate => { root.duplicate-instance(root.safe-index); }
+                    remove => { root.delete-instance(root.safe-index); }
                 }
             }
         }

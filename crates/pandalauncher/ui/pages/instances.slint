@@ -6,6 +6,8 @@ import { InstanceItem } from "../types.slint";
 export component InstancesPage inherits Rectangle {
     in property <[InstanceItem]> instances;
     callback open-instance(int);
+    callback create-instance();
+    callback trash-instance(int);
 
     background: transparent;
 
@@ -38,7 +40,7 @@ export component InstancesPage inherits Rectangle {
                     text: "Instance";
                     icon: 6;
                     horizontal-stretch: 0;
-                    clicked => { }
+                    clicked => { root.create-instance(); }
                 }
             }
 
@@ -58,6 +60,7 @@ export component InstancesPage inherits Rectangle {
                     item: item;
                     art: i;
                     clicked => { root.open-instance(i); }
+                    trash => { root.trash-instance(i); }
                 }
             }
 

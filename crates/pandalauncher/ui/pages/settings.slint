@@ -7,8 +7,14 @@ export component InstanceSettingsPage inherits Rectangle {
     in property <InstanceItem> item;
     in property <int> art: 0;
     callback back();
+    callback rename(string);
+    callback duplicate();
+    callback remove();
 
     property <int> section: 0;
+    property <string> draft: root.item.name;
+
+    changed item => { root.draft = root.item.name; }
 
     background: transparent;
 
@@ -92,7 +98,11 @@ export component InstanceSettingsPage inherits Rectangle {
                                     font-weight: 600;
                                     color: Tokens.on-surface;
                                 }
-                                TextField { text: root.item.name; }
+                                TextField {
+                                    text: root.draft;
+                                    edited(value) => { root.draft = value; }
+                                    committed(value) => { root.rename(value); }
+                                }
                             }
                             VerticalLayout {
                                 spacing: 6px;
@@ -167,7 +177,12 @@ export component InstanceSettingsPage inherits Rectangle {
                             }
                             HorizontalLayout {
                                 alignment: start;
-                                Button { text: "Duplicate"; icon: 12; variant: 1; }
+                                Button {
+                                    text: "Duplicate";
+                                    icon: 12;
+                                    variant: 1;
+                                    clicked => { root.duplicate(); }
+                                }
                             }
                         }
 
@@ -186,7 +201,12 @@ export component InstanceSettingsPage inherits Rectangle {
                             }
                             HorizontalLayout {
                                 alignment: start;
-                                Button { text: "Delete Instance"; icon: 13; variant: 3; }
+                                Button {
+                                    text: "Delete Instance";
+                                    icon: 13;
+                                    variant: 3;
+                                    clicked => { root.remove(); }
+                                }
                             }
                         }
                     }
