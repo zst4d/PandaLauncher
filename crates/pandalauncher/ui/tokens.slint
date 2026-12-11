@@ -9,47 +9,48 @@ export global Tokens {
     in-out property <bool> dark: true;
 
     // --- Colour roles -----------------------------------------------------
-    in-out property <color> primary: #9bd6ac;
-    in-out property <color> on-primary: #003920;
-    in-out property <color> primary-container: #005232;
-    in-out property <color> on-primary-container: #b7f1c7;
+    in-out property <color> primary: #e8e8e8;
+    in-out property <color> on-primary: #111111;
+    in-out property <color> primary-container: #2a2a2a;
+    in-out property <color> on-primary-container: #f2f2f2;
 
-    in-out property <color> secondary: #b0ccb8;
-    in-out property <color> on-secondary: #1c3524;
-    in-out property <color> secondary-container: #324c3a;
-    in-out property <color> on-secondary-container: #cce9d3;
+    in-out property <color> secondary: #c9c9c9;
+    in-out property <color> on-secondary: #111111;
+    in-out property <color> secondary-container: #2a2a2a;
+    in-out property <color> on-secondary-container: #e8e8e8;
 
-    in-out property <color> tertiary: #a8d5c4;
-    in-out property <color> on-tertiary: #0e372b;
-    in-out property <color> tertiary-container: #2a5244;
-    in-out property <color> on-tertiary-container: #c4eedd;
+    in-out property <color> tertiary: #d0d0d0;
+    in-out property <color> on-tertiary: #111111;
+    in-out property <color> tertiary-container: #303030;
+    in-out property <color> on-tertiary-container: #f2f2f2;
 
-    in-out property <color> error: #ffb4ab;
-    in-out property <color> on-error: #690005;
-    in-out property <color> error-container: #93000a;
-    in-out property <color> on-error-container: #ffdad6;
+    in-out property <color> error: #ff6b6b;
+    in-out property <color> on-error: #1a0000;
+    in-out property <color> error-container: #3a0d0d;
+    in-out property <color> on-error-container: #ffb4ab;
 
-    in-out property <color> surface: #101411;
-    in-out property <color> on-surface: #e0e4df;
-    in-out property <color> surface-variant: #414942;
-    in-out property <color> on-surface-variant: #c1c9c1;
-    in-out property <color> surface-container-lowest: #0b0f0c;
-    in-out property <color> surface-container-low: #181d19;
-    in-out property <color> surface-container: #1c211d;
-    in-out property <color> surface-container-high: #262b27;
-    in-out property <color> surface-container-highest: #313632;
+    in-out property <color> surface: #0b0b0b;
+    in-out property <color> on-surface: #f2f2f2;
+    in-out property <color> surface-variant: #1a1a1a;
+    in-out property <color> on-surface-variant: #a3a3a3;
+    in-out property <color> surface-container-lowest: #080808;
+    in-out property <color> surface-container-low: #101010;
+    in-out property <color> surface-container: #141414;
+    in-out property <color> surface-container-high: #1c1c1c;
+    in-out property <color> surface-container-highest: #262626;
 
-    in-out property <color> outline: #8b938c;
-    in-out property <color> outline-variant: #414942;
+    in-out property <color> outline: #3a3a3a;
+    in-out property <color> outline-variant: #242424;
 
-    in-out property <color> inverse-surface: #e0e4df;
-    in-out property <color> inverse-on-surface: #2d322e;
-    in-out property <color> inverse-primary: #1f6b45;
+    in-out property <color> inverse-surface: #e8e8e8;
+    in-out property <color> inverse-on-surface: #111111;
+    in-out property <color> inverse-primary: #333333;
     in-out property <color> scrim: #000000;
 
-    // Fixed brand mark colours. The panda stays monochrome in both schemes.
+    // Fixed brand and status colours.
     in property <color> brand-ink: #232323;
     in property <color> brand-paper: #f4f1ea;
+    in property <color> status-online: #3ddc84;
 
     // --- Type scale (M3) --------------------------------------------------
     in property <length> display-large: 57px;
@@ -102,8 +103,6 @@ export global Tokens {
     in property <duration> duration-long2: 500ms;
 
     // --- Elevation --------------------------------------------------------
-    // M3 elevation is drawn with tonal surface containers. These tokens keep
-    // the steps in one place for components that need a blur.
     in property <length> elevation-1: 1px;
     in property <length> elevation-2: 3px;
     in property <length> elevation-3: 6px;

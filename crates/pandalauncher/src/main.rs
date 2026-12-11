@@ -22,6 +22,28 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
+    // The window is frameless, so the title bar buttons live in the UI.
+    {
+        let weak = ui.as_weak();
+        ui.on_window_minimize(move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.window().set_minimized(true);
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        ui.on_window_maximize(move || {
+            if let Some(ui) = weak.upgrade() {
+                let window = ui.window();
+                window.set_maximized(!window.is_maximized());
+            }
+        });
+    }
+    ui.on_window_close(|| {
+        let _ = slint::quit_event_loop();
+    });
+
     ui.run()
 }
 
@@ -38,8 +60,10 @@ fn to_ui_item(instance: &Instance) -> InstanceItem {
         id: instance.id.as_str().into(),
         name: instance.name.as_str().into(),
         version_line: instance.version_line().into(),
-        meta_line: instance.meta_line().into(),
+        meta_line: instance.card_line().into(),
         monogram: instance.monogram().into(),
+        loader: instance.loader.label().into(),
+        version: instance.minecraft_version.as_str().into(),
     }
 }
 
