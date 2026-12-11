@@ -1,0 +1,87 @@
+import { Tokens } from "tokens.slint";
+export { Tokens } from "tokens.slint";
+import { InstanceItem } from "types.slint";
+import { NavRail, TopBar } from "components.slint";
+import { HomePage } from "pages/home.slint";
+import { InstancesPage, DownloadsPage, SettingsPage } from "pages/stubs.slint";
+
+export component AppWindow inherits Window {
+    title: "PandaLauncher";
+    preferred-width: 1100px;
+    preferred-height: 700px;
+    min-width: 900px;
+    min-height: 580px;
+    background: Tokens.surface;
+
+    in property <[InstanceItem]> instances;
+    in-out property <int> page: 0;
+    in-out property <int> selected-index: 0;
+    callback theme-set(bool);
+
+    property <string> page-title: root.page == 0 ? "Home" : (root.page == 1 ? "Instances" : (root.page == 2 ? "Downloads" : "Settings"));
+
+    HorizontalLayout {
+        NavRail {
+            current: root.page;
+            selected(p) => { root.page = p; }
+        }
+
+        VerticalLayout {
+            TopBar {
+                title: root.page-title;
+                dark: Tokens.dark;
+                theme-set(value) => { root.theme-set(value); }
+            }
+
+            Rectangle {
+                clip: true;
+
+                HomePage {
+                    width: parent.width;
+                    height: parent.height;
+                    y: root.page == 0 ? 0px : 14px;
+                    opacity: root.page == 0 ? 1 : 0;
+                    visible: root.page == 0 || self.opacity > 0.01;
+                    animate opacity { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                    animate y { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                    instances: root.instances;
+                    selected-index: root.selected-index;
+                    instance-selected(i) => { root.selected-index = i; }
+                    manage-requested => { root.page = 1; }
+                    instance-settings-requested => { root.page = 1; }
+                }
+
+                InstancesPage {
+                    width: parent.width;
+                    height: parent.height;
+                    y: root.page == 1 ? 0px : 14px;
+                    opacity: root.page == 1 ? 1 : 0;
+                    visible: root.page == 1 || self.opacity > 0.01;
+                    animate opacity { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                    animate y { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                }
+
+                DownloadsPage {
+                    width: parent.width;
+                    height: parent.height;
+                    y: root.page == 2 ? 0px : 14px;
+                    opacity: root.page == 2 ? 1 : 0;
+                    visible: root.page == 2 || self.opacity > 0.01;
+                    animate opacity { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                    animate y { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                }
+
+                SettingsPage {
+                    width: parent.width;
+                    height: parent.height;
+                    y: root.page == 3 ? 0px : 14px;
+                    opacity: root.page == 3 ? 1 : 0;
+                    visible: root.page == 3 || self.opacity > 0.01;
+                    animate opacity { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                    animate y { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                    theme-set(value) => { root.theme-set(value); }
+                }
+            }
+        }
+    }
+}
