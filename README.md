@@ -10,7 +10,7 @@ is a small green "online" dot.
 
 ## Current state
 
-**Phase 1: the UI shell only.**
+**Phase 2: the shell plus real instances on disk.**
 
 What works today:
 
@@ -29,18 +29,48 @@ What works today:
 - A Downloads page that lists what later phases fetch, all marked not started.
 - A Material 3 colour system: 31 roles for light and dark, generated from one
   seed colour in `launcher-core`, loaded into the Slint `Tokens` global.
+- Real instances on disk: create with the Instance button, rename in the
+  instance settings, duplicate, and delete to `.trash`.
+- Home "Jump Back In" shows the three most recently updated instances.
+- A settings file with a schema version, atomic writes and a corrupt-file
+  backup.
 
-What does **not** work yet, by design: there is no instance storage, no
-download, no Java detection, no Microsoft login and no game launch. Install,
-Duplicate and Delete do nothing. The instance cards show fixed placeholder
-data, not files on disk. Card art and banners are gradient placeholders with a
-monogram; real Minecraft art comes later.
+What does **not** work yet, by design: there is no download, no Java
+detection, no Microsoft login and no game launch. Install does nothing yet.
+Card art and banners are gradient placeholders with a monogram; real Minecraft
+art comes later.
+
+## Data on disk
+
+The game directory is:
+
+- Linux: `~/.local/share/pandalauncher`
+- Windows: `%APPDATA%\PandaLauncher`
+- macOS: `~/Library/Application Support/PandaLauncher`
+
+`PANDALAUNCHER_HOME` overrides it. Folders are created only when needed.
+
+```
+game/
+  instances/<uuid>/
+    instance.json
+    minecraft/
+    logs/
+    mods/
+  instances/.trash/<uuid>/     deleted instances, until purged
+  settings.json
+```
+
+`instance.json` holds the id, name, Minecraft version, loader block, optional
+game directory override, created/updated UTC timestamps, play time in seconds
+and notes. Writes go through a temp file and a rename. A corrupt settings file
+moves to `settings.json.bak` and the launcher starts from defaults.
 
 ## Repository layout
 
 ```
 Cargo.toml                     workspace
-crates/launcher-core/          no UI dependencies: types, palette, tests
+crates/launcher-core/          no UI deps: model, paths, stores, palette, tests
 crates/pandalauncher/          the Slint app binary
 crates/pandalauncher/ui/       Slint files: tokens, components, pages
 .github/workflows/ci.yml       fmt, clippy, tests and build
@@ -66,7 +96,7 @@ cargo build --release -p pandalauncher
 ./target/release/pandalauncher
 ```
 
-To see the empty states, start the app with `PANDALAUNCHER_EMPTY=1` set.
+To see the empty state, point `PANDALAUNCHER_HOME` at a new folder.
 
 ### Linux
 
@@ -187,8 +217,8 @@ extra.
 
 1. **Phase 1 - shell (done).** Frameless window, custom title bar, icon rail,
    Home, Instances, instance detail and instance settings, theme tokens.
-2. **Instance management.** Create, edit and delete instances; store them on
-   disk; load them at startup.
+2. **Instance management (done).** Instances live in `instances/<uuid>`, with
+   create, rename, duplicate, trash and purge.
 3. **Version manifest and file downloads.** Mojang version metadata, client,
    libraries and assets, with SHA-1/SHA-256 checks and resumable transfers.
 4. **Java runtime handling.** Detect installed runtimes, download a managed
