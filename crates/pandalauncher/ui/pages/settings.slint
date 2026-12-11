@@ -1,0 +1,227 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tokens } from "../tokens.slint";
+import { Button, Icon, IconButton, SubNavItem, TextField } from "../components.slint";
+import { InstanceItem } from "../types.slint";
+
+export component InstanceSettingsPage inherits Rectangle {
+    in property <InstanceItem> item;
+    in property <int> art: 0;
+    callback back();
+
+    property <int> section: 0;
+
+    background: transparent;
+
+    scroll := ScrollView {
+        VerticalLayout {
+            width: scroll.visible-width;
+            padding-left: 36px;
+            padding-right: 36px;
+            padding-top: 16px;
+            padding-bottom: 24px;
+            spacing: 24px;
+
+            // --- Header ---------------------------------------------------
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                IconButton {
+                    icon: 8;
+                    subtle: true;
+                    clicked => { root.back(); }
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    Text {
+                        text: "Settings";
+                        font-size: 26px;
+                        font-weight: 700;
+                        color: Tokens.on-surface;
+                    }
+                    Text {
+                        text: root.item.name;
+                        font-size: 12px;
+                        color: Tokens.on-surface-variant;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 48px;
+                alignment: start;
+
+                // --- Sub navigation --------------------------------------
+                VerticalLayout {
+                    width: 150px;
+                    spacing: 2px;
+                    SubNavItem { text: "General"; selected: root.section == 0; clicked => { root.section = 0; } }
+                    SubNavItem { text: "Installation"; selected: root.section == 1; clicked => { root.section = 1; } }
+                    SubNavItem { text: "Java"; selected: root.section == 2; clicked => { root.section = 2; } }
+                }
+
+                // --- Form -------------------------------------------------
+                VerticalLayout {
+                    width: 560px;
+                    spacing: 22px;
+                    alignment: start;
+
+                    if root.section == 0 : VerticalLayout {
+                        spacing: 22px;
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Icon { icon-size: 16px; kind: 3; icon-color: Tokens.on-surface; }
+                            Text {
+                                text: "General";
+                                font-size: 15px;
+                                font-weight: 600;
+                                color: Tokens.on-surface;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 24px;
+                            alignment: start;
+                            VerticalLayout {
+                                width: 420px;
+                                spacing: 6px;
+                                Text {
+                                    text: "Instance Name";
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    color: Tokens.on-surface;
+                                }
+                                TextField { text: root.item.name; }
+                            }
+                            VerticalLayout {
+                                spacing: 6px;
+                                Text {
+                                    text: "Icon";
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    color: Tokens.on-surface;
+                                }
+                                Rectangle {
+                                    width: 48px;
+                                    height: 48px;
+                                    border-radius: 8px;
+                                    clip: true;
+                                    background: root.art == 0 ? @linear-gradient(160deg, #2f86c4, #0b2c47)
+                                        : root.art == 1 ? @linear-gradient(160deg, #d97a3a, #4a1f12)
+                                        : root.art == 2 ? @linear-gradient(160deg, #4f8f4a, #14260f)
+                                        : @linear-gradient(160deg, #6a5acd, #1a1533);
+                                    Text {
+                                        text: root.item.monogram;
+                                        font-size: 22px;
+                                        font-weight: 800;
+                                        color: Tokens.on-surface;
+                                        opacity: 0.5;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: 6px;
+                            Text {
+                                text: "Banner";
+                                font-size: 12px;
+                                font-weight: 600;
+                                color: Tokens.on-surface;
+                            }
+                            Rectangle {
+                                height: 140px;
+                                border-radius: 8px;
+                                clip: true;
+                                background: root.art == 0 ? @linear-gradient(160deg, #2f86c4, #0b2c47)
+                                    : root.art == 1 ? @linear-gradient(160deg, #d97a3a, #4a1f12)
+                                    : root.art == 2 ? @linear-gradient(160deg, #4f8f4a, #14260f)
+                                    : @linear-gradient(160deg, #6a5acd, #1a1533);
+                                Text {
+                                    x: 16px;
+                                    y: 16px;
+                                    text: root.item.monogram;
+                                    font-size: 56px;
+                                    font-weight: 800;
+                                    color: Tokens.on-surface;
+                                    opacity: 0.08;
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: 6px;
+                            Text {
+                                text: "Duplicate Instance";
+                                font-size: 13px;
+                                font-weight: 600;
+                                color: Tokens.on-surface;
+                            }
+                            Text {
+                                text: "Create a copy of this Instance including worlds, configs, mods";
+                                font-size: 12px;
+                                color: Tokens.on-surface-variant;
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                Button { text: "Duplicate"; icon: 12; variant: 1; }
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: 6px;
+                            Text {
+                                text: "Delete Instance";
+                                font-size: 13px;
+                                font-weight: 600;
+                                color: Tokens.on-surface;
+                            }
+                            Text {
+                                text: "Permanently delete this Instance including worlds, configs, and all content";
+                                font-size: 12px;
+                                color: Tokens.on-surface-variant;
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                Button { text: "Delete Instance"; icon: 13; variant: 3; }
+                            }
+                        }
+                    }
+
+                    if root.section == 1 : Rectangle {
+                        height: 140px;
+                        border-radius: 12px;
+                        background: Tokens.surface-container-low;
+                        border-width: 1px;
+                        border-color: Tokens.outline-variant;
+                        Text {
+                            text: "Installation settings arrive in phase 2.";
+                            font-size: 13px;
+                            color: Tokens.on-surface-variant;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    if root.section == 2 : Rectangle {
+                        height: 140px;
+                        border-radius: 12px;
+                        background: Tokens.surface-container-low;
+                        border-width: 1px;
+                        border-color: Tokens.outline-variant;
+                        Text {
+                            text: "Java settings arrive in phase 2.";
+                            font-size: 13px;
+                            color: Tokens.on-surface-variant;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

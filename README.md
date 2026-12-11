@@ -3,8 +3,10 @@
 An open-source Minecraft Java Edition launcher. It is written in Rust and uses
 [Slint](https://slint.dev) for the user interface. No webview, no HTML, no CSS.
 
-The look is Material 3 Expressive: rounded shapes, generous spacing, a calm dark
-default, and a soft panda / monochrome feel with one bamboo-green accent colour.
+The look is a near-black, monochrome shell: a frameless window with a custom
+title bar, an icon-only navigation rail, and soft ribbon art in the background.
+Colours follow Material 3 roles generated from one seed; the only fixed accent
+is a small green "online" dot.
 
 ## Current state
 
@@ -12,20 +14,27 @@ default, and a soft panda / monochrome feel with one bamboo-green accent colour.
 
 What works today:
 
-- A resizable 1100x700 window (minimum 900x580) with the native title bar.
-- A left navigation rail with four pages and an animated selection indicator.
-- A top bar with a search field that expands on focus and a light/dark switch
-  that changes the live theme.
-- A Home page with a Play card for the selected instance, a row of instance
-  cards, and empty states when there are no instances.
-- Instances, Downloads and Settings pages that say what each later phase adds.
+- A resizable 1100x700 frameless window (minimum 900x580) with a custom title
+  bar: logo, name, version pill, account chip, and minimize / maximize / close.
+  Drag the bar to move the window; a 6 px border resizes it.
+- An icon-only left rail (Home, Instances, Downloads, Settings, Info) with an
+  animated selection.
+- A Home page with an avatar greeting, online state, date, a News Feed card and
+  a "Jump Back In" column. The moon button switches light and dark.
+- An Instances page with a header, an Instance button and wide art cards.
+- An instance detail page: banner, loader and version chips, action icons,
+  Mods / Resource Packs / Datapacks / Shaders tabs, and an empty mods state.
+- An instance settings page: back, General / Installation / Java sub-nav,
+  instance name, icon, banner, Duplicate and Delete.
+- A Downloads page that lists what later phases fetch, all marked not started.
 - A Material 3 colour system: 31 roles for light and dark, generated from one
   seed colour in `launcher-core`, loaded into the Slint `Tokens` global.
 
 What does **not** work yet, by design: there is no instance storage, no
-download, no Java detection, no Microsoft login and no game launch. The Play
-button only shows a note that launching comes in phase 6. The instance cards
-show fixed placeholder data, not files on disk.
+download, no Java detection, no Microsoft login and no game launch. Install,
+Duplicate and Delete do nothing. The instance cards show fixed placeholder
+data, not files on disk. Card art and banners are gradient placeholders with a
+monogram; real Minecraft art comes later.
 
 ## Repository layout
 
@@ -125,14 +134,18 @@ Windows needs no extra system packages. Slint uses winit and OpenGL
 
 ## Window chrome
 
-PandaLauncher uses the **native title bar**, not a frameless window. Reasons:
+PandaLauncher uses a **frameless window** (`no-frame: true`) with a custom title
+bar, so the shell matches the design:
 
-- It is reliable on both Linux (X11 and Wayland) and Windows, including
-  resizing, snapping, shadows and screen readers.
-- A frameless window needs custom drag, resize and hit-testing code, which is
-  easy to get wrong across window managers. That is not a good trade for
-  phase 1.
-- Material 3 styling still applies to everything inside the window.
+- `WindowMoveArea` in the title bar lets the windowing system move the window
+  on drag. A plain click still reaches the buttons.
+- `resize-border-width: 6px` keeps edge resizing.
+- Minimize, maximize and close call `Window::set_minimized`,
+  `set_maximized`/`is_maximized` and `slint::quit_event_loop` from Rust.
+- The platform draws no native shadow or rounded corners on a frameless
+  window. That is a known trade for this look.
+- WindowMoveArea needs winit or Qt support for window moves (Windows, macOS,
+  X11, Wayland). On other platforms the bar does not move the window.
 
 ## Design tokens
 
@@ -140,7 +153,9 @@ All of the styling lives in two places:
 
 - `crates/launcher-core/src/theme.rs` generates the M3 colour roles from the one
   seed colour (`SEED`, bamboo green). It works in OKLCH with CIE L* tones, and
-  keeps chroma inside the sRGB gamut.
+  keeps chroma inside the sRGB gamut. The shell uses the neutral surface and
+  outline roles, so the generated palette reads as near-black; the green seed
+  only tints it slightly. `status-online` is a fixed token.
 - `crates/pandalauncher/ui/tokens.slint` holds the `Tokens` global: 31 colour
   roles, the M3 type scale, the shape scale, spacing, motion durations and
   elevation steps.
@@ -170,7 +185,8 @@ extra.
 
 ## Roadmap
 
-1. **Phase 1 - shell (done).** Window, navigation, theme tokens, static Home.
+1. **Phase 1 - shell (done).** Frameless window, custom title bar, icon rail,
+   Home, Instances, instance detail and instance settings, theme tokens.
 2. **Instance management.** Create, edit and delete instances; store them on
    disk; load them at startup.
 3. **Version manifest and file downloads.** Mojang version metadata, client,

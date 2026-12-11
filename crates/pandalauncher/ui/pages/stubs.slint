@@ -1,99 +1,44 @@
 import { ScrollView } from "std-widgets.slint";
 import { Tokens } from "../tokens.slint";
-import { ThemeSwitch, Pill } from "../components.slint";
+import { Icon } from "../components.slint";
 
-// Shared row for pages that describe a later phase.
-component FeatureRow inherits Rectangle {
-    in property <string> title;
-    in property <string> body;
-    in property <string> phase;
+component StubRow inherits Rectangle {
+    in property <string> title: "";
+    in property <string> detail: "";
+    in property <int> icon: 2;
 
-    min-height: 84px;
-    border-radius: Tokens.shape-lg;
-    background: Tokens.surface-container;
-    border-width: 1px;
-    border-color: Tokens.outline-variant;
+    height: 56px;
+    background: transparent;
 
     HorizontalLayout {
-        padding: Tokens.space-4;
-        spacing: Tokens.space-4;
-        VerticalLayout {
-            width: 10px;
-            alignment: center;
-            Rectangle {
-                width: 10px;
-                height: 10px;
-                border-radius: Tokens.shape-full;
-                background: Tokens.primary;
-            }
+        spacing: 12px;
+        alignment: center;
+        Icon {
+            icon-size: 18px;
+            kind: root.icon;
+            icon-color: Tokens.on-surface-variant;
         }
         VerticalLayout {
-            horizontal-stretch: 1;
-            spacing: 4px;
+            spacing: 2px;
             alignment: center;
             Text {
                 text: root.title;
-                font-size: Tokens.title-medium;
+                font-size: 13px;
                 font-weight: 600;
                 color: Tokens.on-surface;
             }
             Text {
-                text: root.body;
-                font-size: Tokens.body-medium;
+                text: root.detail;
+                font-size: 12px;
                 color: Tokens.on-surface-variant;
-                wrap: word-wrap;
             }
         }
-        Pill {
-            text: root.phase;
-            pill-color: Tokens.secondary-container;
-            label-color: Tokens.on-secondary-container;
-        }
-    }
-}
-
-export component InstancesPage inherits Rectangle {
-    background: transparent;
-
-    scroll := ScrollView {
-        width: parent.width;
-        height: parent.height;
-        content-width: self.width;
-        content-height: content.preferred-height;
-
-        content := VerticalLayout {
-            width: scroll.content-width;
-            padding: Tokens.space-6;
-            spacing: Tokens.space-4;
-
-            Text {
-                text: "Instance management";
-                font-size: Tokens.headline-medium;
-                font-weight: 700;
-                color: Tokens.on-surface;
-            }
-            Text {
-                text: "This page is a stub. Phase 1 is the shell only: the four instances on Home are placeholders and are not saved to disk. Creating, loading and storing real instances is phase 2.";
-                font-size: Tokens.body-large;
-                color: Tokens.on-surface-variant;
-                wrap: word-wrap;
-            }
-            Rectangle { height: 12px; background: transparent; }
-            FeatureRow {
-                title: "Create, rename and delete instances";
-                body: "One folder per instance, with its own game version, loader and mods.";
-                phase: "Phase 2";
-            }
-            FeatureRow {
-                title: "Version and loader picker";
-                body: "Pick a Minecraft version and an optional loader before the instance is created.";
-                phase: "Phase 2";
-            }
-            FeatureRow {
-                title: "Instance settings";
-                body: "Memory, game directory, Java arguments and per-instance options.";
-                phase: "Phase 2";
-            }
+        Rectangle { horizontal-stretch: 1; background: transparent; }
+        Text {
+            text: "Not started";
+            font-size: 11px;
+            color: Tokens.on-surface-variant;
+            vertical-alignment: center;
         }
     }
 }
@@ -102,167 +47,63 @@ export component DownloadsPage inherits Rectangle {
     background: transparent;
 
     scroll := ScrollView {
-        width: parent.width;
-        height: parent.height;
-        content-width: self.width;
-        content-height: content.preferred-height;
+        VerticalLayout {
+            width: scroll.visible-width;
+            padding-left: 36px;
+            padding-right: 36px;
+            padding-top: 24px;
+            padding-bottom: 24px;
+            spacing: 20px;
 
-        content := VerticalLayout {
-            width: scroll.content-width;
-            padding: Tokens.space-6;
-            spacing: Tokens.space-4;
-
-            Text {
-                text: "Downloads";
-                font-size: Tokens.headline-medium;
-                font-weight: 700;
-                color: Tokens.on-surface;
+            VerticalLayout {
+                spacing: 4px;
+                Text {
+                    text: "Downloads";
+                    font-size: 28px;
+                    font-weight: 700;
+                    color: Tokens.on-surface;
+                }
+                Text {
+                    text: "Files this launcher fetches for you";
+                    font-size: 13px;
+                    color: Tokens.on-surface-variant;
+                }
             }
-            Text {
-                text: "This page is a stub. Nothing is downloaded in phase 1, and there is no fake progress bar here. The fetch and verify code lands in phase 3.";
-                font-size: Tokens.body-large;
-                color: Tokens.on-surface-variant;
-                wrap: word-wrap;
-            }
-            Rectangle { height: 12px; background: transparent; }
-            FeatureRow {
-                title: "Version manifests";
-                body: "Read the official Mojang version manifest and per-version metadata.";
-                phase: "Phase 3";
-            }
-            FeatureRow {
-                title: "Files with checksums";
-                body: "Fetch the client jar, libraries and assets, and verify every file with SHA-1 and SHA-256.";
-                phase: "Phase 3";
-            }
-            FeatureRow {
-                title: "Resumable transfers";
-                body: "Retry failed files, resume large downloads and show honest progress for each one.";
-                phase: "Phase 3";
-            }
-        }
-    }
-}
-
-export component SettingsPage inherits Rectangle {
-    callback theme-set(bool);
-
-    background: transparent;
-
-    scroll := ScrollView {
-        width: parent.width;
-        height: parent.height;
-        content-width: self.width;
-        content-height: content.preferred-height;
-
-        content := VerticalLayout {
-            width: scroll.content-width;
-            padding: Tokens.space-6;
-            spacing: Tokens.space-4;
-
-            Text {
-                text: "Settings";
-                font-size: Tokens.headline-medium;
-                font-weight: 700;
-                color: Tokens.on-surface;
-            }
-            Text {
-                text: "Appearance works now. Java, account and launch settings are stubs that name the phase where they arrive.";
-                font-size: Tokens.body-large;
-                color: Tokens.on-surface-variant;
-                wrap: word-wrap;
-            }
-            Rectangle { height: 12px; background: transparent; }
 
             Rectangle {
-                min-height: 88px;
-                border-radius: Tokens.shape-lg;
-                background: Tokens.surface-container;
+                height: 220px;
+                border-radius: 12px;
+                background: Tokens.surface-container-low;
                 border-width: 1px;
                 border-color: Tokens.outline-variant;
 
-                HorizontalLayout {
-                    padding: Tokens.space-4;
-                    spacing: Tokens.space-4;
-                    VerticalLayout {
-                        horizontal-stretch: 1;
-                        spacing: 4px;
-                        alignment: center;
-                        Text {
-                            text: "Appearance";
-                            font-size: Tokens.title-medium;
-                            font-weight: 600;
-                            color: Tokens.on-surface;
-                        }
-                        Text {
-                            text: "Light and dark schemes, both generated from one seed colour.";
-                            font-size: Tokens.body-medium;
-                            color: Tokens.on-surface-variant;
-                            wrap: word-wrap;
-                        }
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 0;
+                    StubRow {
+                        title: "Instance installs";
+                        detail: "Game files and loader libraries";
+                        icon: 1;
                     }
-                    ThemeSwitch {
-                        dark: Tokens.dark;
-                        toggled => { root.theme-set(!Tokens.dark); }
+                    Rectangle { height: 1px; background: Tokens.outline-variant; }
+                    StubRow {
+                        title: "Mod downloads";
+                        detail: "Mods installed from Explore";
+                        icon: 2;
+                    }
+                    Rectangle { height: 1px; background: Tokens.outline-variant; }
+                    StubRow {
+                        title: "Java runtimes";
+                        detail: "Managed Java versions";
+                        icon: 11;
                     }
                 }
             }
 
-            FeatureRow {
-                title: "Java runtime";
-                body: "Detect installed Java, download a managed runtime, and choose one per instance.";
-                phase: "Phase 4";
-            }
-            FeatureRow {
-                title: "Microsoft account";
-                body: "Sign in with a Microsoft account and refresh the session securely.";
-                phase: "Phase 5";
-            }
-            FeatureRow {
-                title: "Game launching";
-                body: "Build the command line, set memory and start the game.";
-                phase: "Phase 6";
-            }
-            FeatureRow {
-                title: "Mod loaders";
-                body: "Fabric, Quilt, Forge and NeoForge installers.";
-                phase: "Phase 7";
-            }
-            FeatureRow {
-                title: "Modpacks";
-                body: "Import .mrpack files and CurseForge zips.";
-                phase: "Phase 8";
-            }
-
-            Rectangle {
-                min-height: 76px;
-                border-radius: Tokens.shape-lg;
-                background: Tokens.surface-container-low;
-                HorizontalLayout {
-                    padding: Tokens.space-4;
-                    spacing: Tokens.space-3;
-                    alignment: center;
-                    VerticalLayout {
-                        horizontal-stretch: 1;
-                        spacing: 2px;
-                        Text {
-                            text: "PandaLauncher 0.1.0";
-                            font-size: Tokens.title-small;
-                            font-weight: 600;
-                            color: Tokens.on-surface;
-                        }
-                        Text {
-                            text: "MIT licence - built with Rust and Slint 1.19";
-                            font-size: Tokens.body-small;
-                            color: Tokens.on-surface-variant;
-                        }
-                    }
-                    Text {
-                        text: "github.com/zst4d/PandaLauncher";
-                        font-size: Tokens.label-small;
-                        color: Tokens.on-surface-variant;
-                    }
-                }
+            Text {
+                text: "Downloads arrive in phase 3. Nothing is fetched yet.";
+                font-size: 12px;
+                color: Tokens.on-surface-variant;
             }
         }
     }
