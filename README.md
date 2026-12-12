@@ -10,7 +10,7 @@ is a small green "online" dot.
 
 ## Current state
 
-**Phase 2: the shell plus real instances on disk.**
+**Phase 3: the shell, real instances, and real game file downloads.**
 
 What works today:
 
@@ -26,7 +26,9 @@ What works today:
   Mods / Resource Packs / Datapacks / Shaders tabs, and an empty mods state.
 - An instance settings page: back, General / Installation / Java sub-nav,
   instance name, icon, banner, Duplicate and Delete.
-- A Downloads page that lists what later phases fetch, all marked not started.
+- A Downloads page that shows whether the target version's metadata, client
+  jar, libraries and assets are on disk, with one button that fetches what is
+  missing and a progress bar with per-stage text.
 - A Material 3 colour system: 31 roles for light and dark, generated from one
   seed colour in `launcher-core`, loaded into the Slint `Tokens` global.
 - Real instances on disk: create with the Instance button, rename in the
@@ -35,8 +37,8 @@ What works today:
 - A settings file with a schema version, atomic writes and a corrupt-file
   backup.
 
-What does **not** work yet, by design: there is no download, no Java
-detection, no Microsoft login and no game launch. Install does nothing yet.
+What does **not** work yet, by design: there is no Java detection, no
+Microsoft login and no game launch. Install still does nothing.
 Card art and banners are gradient placeholders with a monogram; real Minecraft
 art comes later.
 
@@ -65,6 +67,29 @@ game/
 game directory override, created/updated UTC timestamps, play time in seconds
 and notes. Writes go through a temp file and a rename. A corrupt settings file
 moves to `settings.json.bak` and the launcher starts from defaults.
+
+The shared game data sits next to the instances:
+
+```
+versions/
+  version_manifest_v2.json      cached Mojang version manifest
+  version_manifest_v2.meta.json ETag and fetch time
+  <id>/
+    <id>.json                   copy of the version json
+    <id>.jar                    client jar
+    assets_index.json           copy of the asset index
+    natives/                    unpacked native libraries
+libraries/                      maven layout, shared by all versions
+assets/
+  indexes/<id>.json             asset index
+  objects/<xx>/<hash>           asset objects
+```
+
+Phase 3 fetches the version metadata, the client jar, libraries and assets.
+The manifest is cached for an hour and revalidated with its ETag, so a start
+needs no network. Every file is checked against its size and sha1, existing
+files that already match are skipped, and a wrong hash is an error, not a
+retry loop. Four worker threads download at a time.
 
 ## Repository layout
 
@@ -219,8 +244,8 @@ extra.
    Home, Instances, instance detail and instance settings, theme tokens.
 2. **Instance management (done).** Instances live in `instances/<uuid>`, with
    create, rename, duplicate, trash and purge.
-3. **Version manifest and file downloads.** Mojang version metadata, client,
-   libraries and assets, with SHA-1/SHA-256 checks and resumable transfers.
+3. **Version metadata and downloads (done).** Cached Mojang manifest, version
+   json, rules, library and asset plans, and a checked, resumable downloader.
 4. **Java runtime handling.** Detect installed runtimes, download a managed
    runtime, and pick one per instance.
 5. **Microsoft login.** Device-code or web flow, token storage and refresh.
