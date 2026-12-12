@@ -39,6 +39,35 @@ pub enum Error {
 
     #[error("settings schema version {0} is newer than this launcher supports")]
     UnsupportedSchema(u32),
+
+    #[error("could not reach {url}: {detail}")]
+    Network { url: String, detail: String },
+
+    #[error("the server returned status {status} for {url}")]
+    Http { url: String, status: u16 },
+
+    #[error("{path} is {actual} bytes, the expected size is {expected}")]
+    SizeMismatch {
+        path: std::path::PathBuf,
+        expected: u64,
+        actual: u64,
+    },
+
+    #[error("{path} has the wrong sha1: expected {expected}, got {actual}")]
+    HashMismatch {
+        path: std::path::PathBuf,
+        expected: String,
+        actual: String,
+    },
+
+    #[error("version metadata is not valid: {0}")]
+    BadMetadata(String),
+
+    #[error("no download for {0}")]
+    MissingDownload(String),
+
+    #[error("{0}")]
+    Message(String),
 }
 
 impl Error {
@@ -56,5 +85,10 @@ impl Error {
             path: path.as_ref().to_path_buf(),
             source,
         }
+    }
+
+    /// A plain message with no path or source.
+    pub fn message(text: impl Into<String>) -> Self {
+        Self::Message(text.into())
     }
 }
