@@ -31,6 +31,16 @@ export component AppWindow inherits Window {
     callback duplicate-instance(int);
     callback delete-instance(int);
     callback trash-instance(int);
+    callback start-download();
+
+    in-out property <string> download-version: "";
+    in-out property <bool> download-metadata: false;
+    in-out property <bool> download-client: false;
+    in-out property <bool> download-libraries: false;
+    in-out property <bool> download-assets: false;
+    in-out property <bool> download-busy: false;
+    in-out property <float> download-progress: 0.0;
+    in-out property <string> download-status: "";
 
     property <int> rail-index: root.page == 4 ? 1 : (root.page == 5 ? 3 : root.page);
     property <int> safe-index: root.selected-index >= 0 && root.selected-index < root.instances.length ? root.selected-index : 0;
@@ -122,6 +132,15 @@ export component AppWindow inherits Window {
                     visible: root.page == 2 || self.opacity > 0.01;
                     animate opacity { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
                     animate y { duration: Tokens.duration-medium2; easing: cubic-bezier(0.2, 0.0, 0.0, 1.0); }
+                    target-version: root.download-version;
+                    has-metadata: root.download-metadata;
+                    has-client: root.download-client;
+                    has-libraries: root.download-libraries;
+                    has-assets: root.download-assets;
+                    busy: root.download-busy;
+                    progress: root.download-progress;
+                    status-text: root.download-status;
+                    start-download => { root.start-download(); }
                 }
 
                 if root.instances.length > 0 : DetailPage {
